@@ -1680,3 +1680,40 @@ try{ cfBoot(); }catch(e){}
 </script>
 </body>
 </html>
+<script>
+/* ===== 云端同步（Cloudflare Pages + KV） ===== */
+const API = 'https://homehub1.pages.dev/api';
+const FAM = 'test';
+const LS_KEY = 'homehub_data';
+
+// 从云端读
+async function cloudLoad() {
+  try {
+    const r = await fetch(API + '?fam=' + FAM);
+    const j = await r.json();
+    if (j.ok && j.data) {
+      localStorage.setItem(LS_KEY, JSON.stringify(j.data));
+      return j.data;
+    }
+  } catch (e) { console.warn('云端读取失败，用本地数据', e); }
+  return JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+}
+
+// 往云端写
+async function cloudSave(data) {
+  localStorage.setItem(LS_KEY, JSON.stringify(data));
+  try {
+    await fetch(API + '?fam=' + FAM, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+  } catch (e) { console.warn('云端写入失败，已存本地', e); }
+}
+
+// 页面打开时先拉一次云端
+window.addEventListener('DOMContentLoaded', async () => {
+  const data = await cloudLoad();
+  if (typeof render === 'function') render(data);
+});
+</script>

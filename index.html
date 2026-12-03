@@ -1717,3 +1717,36 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (typeof render === 'function') render(data);
 });
 </script>
+<script>
+/* ==== 云同步自动接管 v2：setItem + getItem 都管 ==== */
+(function () {
+  const KEY = 'homehub_data';            // ← 换成你实际用的名字
+  let cache = null;
+
+  const rawSet = localStorage.setItem.bind(localStorage);
+  const rawGet = localStorage.getItem.bind(localStorage);
+
+  // 本地存 → 顺手上云
+  localStorage.setItem = function (k, v) {
+    rawSet(k, v);
+    if (k === KEY && typeof cloudSave === 'function') cloudSave(JSON.parse(v));
+  };
+
+  // 本地读 → 有缓存就用缓存（已含云端数据）
+  localStorage.getItem = function (k) {
+    if (k === KEY && cache !== null) return cache;
+    return rawGet(k);
+  };
+
+  // 启动：拉云端 → 写缓存 → 刷新页面
+  if (typeof cloudLoad === 'function') {
+    cloudLoad().then(function (remote) {
+      if (remote && Object.keys(remote).length) {
+        cache = JSON.stringify(remote);
+        rawSet(KEY, cache);
+        location.reload();
+      }
+    }).catch(function () {});
+  }
+})();
+    </script>

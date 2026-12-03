@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0f1420">
+<title>我们家 · 家庭中枢 v4</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+--bg:#0f1420;--bg2:#161d2c;--card:#1c2434;--card2:#232c3e;--line:#2a3446;
+--tx:#e8edf6;--tx2:#96a3b8;--tx3:#64718a;
+--pri:#4f8cff;--pri2:#6fa1ff;--ok:#3ecf8e;--warn:#ffb648;--bad:#ff6b6b;--gold:#ffd24a;--pur:#a78bfa;
+--r:16px;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.6;overflow-x:hidden;padding-bottom:64px}
+a{color:var(--pri2)}
+/* ---------- 登录页 ---------- */
+#authLayer{position:fixed;inset:0;z-index:999;background:linear-gradient(170deg,#131a2b 0%,#0d1119 60%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;overflow-y:auto}
+.authBrand{text-align:center;margin-bottom:22px}
+.authLogo{font-size:52px;line-height:1;margin-bottom:10px}
+h1.authTitle{font-size:23px;font-weight:800;letter-spacing:.5px;background:linear-gradient(90deg,#ffd24a,#4f8cff,#a78bfa);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.authSub{font-size:12.5px;color:var(--tx3);margin-top:4px}
+.authBox{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.tabs{display:flex;background:var(--bg2);border-radius:11px;padding:3px;margin-bottom:15px}
+.tab{flex-1;text-align:center;padding:9px;border-radius:9px;font-size:13.5px;font-weight:700;color:var(--tx3);cursor:pointer;transition:.18s}
+.tab.on{background:var(--pri);color:#fff;box-shadow:0 3px 10px rgba(79,140,255,.3)}
+.fld{margin-bottom:11px}
+.fld label{display:block;font-size:11px;color:var(--tx3);margin-bottom:5px;font-weight:600}
+.fld input,.fld select{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--tx);border-radius:11px;padding:12px 13px;font-size:15px;outline:none;font-family:inherit;transition:.18s}
+.fld input:focus{border-color:var(--pri)}
+.fld .hint{font-size:10.5px;color:var(--tx3);margin-top:4px}
+.pwRow{display:flex;gap:8px}
+.pwRow input{flex:1}
+.pwTgl{background:var(--bg2);border:1px solid var(--line);color:var(--tx2);border-radius:11px;padding:0 13px;font-size:16px;cursor:pointer}
+.btn{width:100%;background:var(--pri);color:#fff;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;transition:.18s;font-family:inherit}
+.btn:active{transform:scale(.98)}
+.btn.gh{background:transparent;border:1px solid var(--line);color:var(--tx2)}
+.btn.gd{background:linear-gradient(90deg,#ffb648,#ffd24a);color:#3a2a00}
+.btn.sm{width:auto;padding:8px 14px;font-size:13px;border-radius:9px}
+.btn.dg{background:rgba(255,107,107,.15);color:var(--bad);border:1px solid rgba(255,107,107,.3)}
+.authTip{font-size:11px;color:var(--tx3);text-align:center;margin-top:13px;line-height:1.7}
+.authErr{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.3);color:#ffb0b0;border-radius:10px;padding:9px 11px;font-size:12.5px;margin-bottom:12px;display:none}
+.demoBox{margin-top:13px;background:var(--bg2);border:1px dashed var(--line);border-radius:11px;padding:10px;font-size:11px;color:var(--tx3)}
+.demoBox b{color:var(--warn)}
+/* ---------- 布局 ---------- */
+header{position:sticky;top:0;z-index:50;background:rgba(15,20,32,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:9px}
+header h1{font-size:16px;font-weight:700;flex:1;display:flex;align-items:center;gap:6px}
+header h1 em{font-style:normal;font-size:10px;color:var(--tx3);font-weight:400}
+.who{display:flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:3px 9px 3px 3px;cursor:pointer}
+.ava{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.who b{font-size:11.5px;font-weight:600}
+main{padding:13px;max-width:720px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:11px}
+.card h3{font-size:13px;font-weight:700;color:var(--tx2);margin-bottom:9px;display:flex;align-items:center;gap:6px}
+.card h3 .sp{margin-left:auto;font-weight:400;font-size:11px;color:var(--tx3)}
+.row{display:flex;gap:8px;align-items:center}
+.row.w{flex-wrap:wrap}
+input,select,textarea{background:var(--bg2);border:1px solid var(--line);color:var(--tx);border-radius:11px;padding:10px 12px;font-size:14px;outline:none;font-family:inherit;width:100%;transition:.18s}
+input:focus,select:focus,textarea:focus{border-color:var(--pri)}
+textarea{resize:vertical;min-height:64px;line-height:1.55}
+button{font-family:inherit}
+.mut{color:var(--tx3);font-size:12px}
+.small{font-size:11.5px;color:var(--tx3)}
+.empty{text-align:center;padding:26px 10px;color:var(--tx3);font-size:12.5px}
+.empty .ic{font-size:30px;display:block;margin-bottom:6px;opacity:.5}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(15,20,32,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding:5px 2px calc(5px + env(safe-area-inset-bottom))}
+.nb{flex:1;text-align:center;padding:5px 1px;cursor:pointer;color:var(--tx3);transition:.15s;border-radius:10px}
+.nb i{display:block;font-style:normal;font-size:19px;line-height:1.25}
+.nb s{display:block;font-size:9.5px;text-decoration:none;font-weight:600;margin-top:1px}
+.nb.on{color:var(--pri2)}
+.nb.on i{transform:scale(1.08)}
+.tag{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:10.5px;color:var(--tx2);margin-right:4px}
+.tag.p{background:rgba(79,140,255,.15);border-color:rgba(79,140,255,.35);color:var(--pri2)}
+.tag.g{background:rgba(62,207,142,.15);border-color:rgba(62,207,142,.35);color:var(--ok)}
+.tag.y{background:rgba(255,182,72,.15);border-color:rgba(255,182,72,.35);color:var(--warn)}
+.tag.r{background:rgba(255,107,107,.15);border-color:rgba(255,107,107,.35);color:var(--bad)}
+.tag.n{background:rgba(167,139,250,.15);border-color:rgba(167,139,250,.35);color:var(--pur)}
+.scale{transform-origin:left center}
+/* 聊天 */
+.msg{display:flex;gap:7px;margin-bottom:11px;align-items:flex-end}
+.msg .ava{width:27px;height:27px;font-size:11px}
+.bub{max-width:76%;padding:8px 11px;border-radius:13px;font-size:13.5px;line-height:1.5;word-break:break-word;background:var(--card2);border-bottom-left-radius:4px}
+.msg.me{flex-direction:row-reverse}
+.msg.me .bub{background:linear-gradient(135deg,var(--pri),#3d76d9);border-bottom-left-radius:13px;border-bottom-right-radius:4px}
+.bub .t{font-size:9.5px;opacity:.55;margin-top:3px}
+.msg.sys{justify-content:center}
+.msg.sys span{font-size:10.5px;color:var(--tx3);background:var(--bg2);padding:2px 10px;border-radius:9px}
+/* 帖子 */
+.post{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:9px}
+.post .hd{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.post .hd b{font-size:12.5px}
+.post .tx{font-size:13.5px;line-height:1.55;word-break:break-word}
+.post .im{margin-top:7px;border-radius:9px;overflow:hidden;max-height:220px}
+.post .im img{width:100%;display:block;object-fit:cover}
+.post .ft{display:flex;gap:12px;margin-top:8px;font-size:11px;color:var(--tx3);align-items:center}
+.post .ft span{cursor:pointer}
+.post .ft span.on{color:var(--bad)}
+.cmt{margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--tx2)}
+/* 文件 */
+.fi{display:flex;align-items:center;gap:9px;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:9px 10px;margin-bottom:7px}
+.fi .ic{font-size:19px;width:26px;text-align:center}
+.fi .nm{flex:1;min-width:0}
+.fi .nm b{display:block;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fi .nm s{display:block;font-size:10px;color:var(--tx3);text-decoration:none}
+/* 日历 */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.cal .h{text-align:center;font-size:10px;color:var(--tx3);padding:3px 0;font-weight:600}
+.cd{aspect-ratio:1;border-radius:9px;background:var(--bg2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11.5px;cursor:pointer;position:relative;color:var(--tx2);transition:.15s;border:1px solid transparent}
+.cd.today{border-color:var(--pri);color:var(--pri2);font-weight:700}
+.cd.has::after{content:'';position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:var(--warn)}
+.cd.other{opacity:.28}
+/* 任务 */
+.task{display:flex;align-items:center;gap:9px;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:9px 10px;margin-bottom:7px}
+.task.dn{opacity:.45}
+.task.dn .tn{text-decoration:line-through}
+.task .ck{width:20px;height:20px;border-radius:6px;border:2px solid var(--line);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;transition:.15s}
+.task.dn .ck{background:var(--ok);border-color:var(--ok)}
+.task .tn{flex:1;font-size:13px;min-width:0}
+.task .del{color:var(--tx3);cursor:pointer;font-size:15px;padding:0 3px}
+/* 排行榜 */
+.rank{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.rank:last-child{border:0}
+.rank .no{width:22px;text-align:center;font-size:14px;font-weight:800;color:var(--tx3);flex-shrink:0}
+.rank .ava{width:31px;height:31px;font-size:13px}
+.rank .info{flex:1;min-width:0}
+.rank .info b{display:block;font-size:13px}
+.pbar{height:4px;background:var(--bg2);border-radius:3px;margin-top:4px;overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--pur));border-radius:3px;transition:.4s}
+.rank .pt{text-align:right;flex-shrink:0}
+.rank .pt b{display:block;font-size:15px;color:var(--gold);font-weight:800;line-height:1.1}
+.shop{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gd2{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.gd2 .e{font-size:25px;line-height:1.2}
+.gd2 b{display:block;font-size:12px;margin:3px 0 1px}
+.gd2 .c{font-size:11px;color:var(--gold);font-weight:700;margin-bottom:6px}
+/* 终端 */
+.vc{background:#0a0d12;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.vc .bar{background:#1a2130;padding:6px 9px;display:flex;align-items:center;gap:5px;font-size:10px;color:var(--tx3);border-bottom:1px solid var(--line)}
+.vc.win .bar{background:#f3f4f7;border-bottom-color:#d5d8de}
+.vc.win .bar span{color:#333}
+.vc.win .dots i:nth-child(1){background:#ff5f57}.vc.win .dots i:nth-child(2){background:#febc2e}.vc.win .dots i:nth-child(3){background:#28c840}
+.vc.win .scr{background:#fff}
+.vc.win .scr .lo{color:#0039a6}
+.vc.win .scr .er{color:#c00}
+.vc.win .scr .ok{color:#0a7d36}
+.vc.win .scr .in{color:#000}
+.vc.win .scr .curs{background:#000}
+.dots{display:flex;gap:4px}
+.dots i{width:8px;height:8px;border-radius:50%;background:#3a4354;display:block}
+.vc .scr{height:230px;overflow-y:auto;padding:9px 10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.5;background:#0a0d12;color:#c7d2e2}
+.vc .scr .lo{color:#6fa1ff}.vc .scr .er{color:#ff8080}.vc .scr .ok{color:#5ee0a0}.vc .scr .in{color:#e8edf6}
+.vc .scr .curs{display:inline-block;width:6px;height:12px;background:#6fa1ff;vertical-align:-1px;animation:bl .9s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#252e40;border:1px solid var(--line);color:var(--tx);padding:9px 16px;border-radius:22px;font-size:12.5px;z-index:9999;opacity:0;transition:.25s;pointer-events:none;max-width:86vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.toast.on{opacity:1;bottom:86px}
+.warnbar{background:rgba(255,182,72,.1);border:1px solid rgba(255,182,72,.3);color:var(--warn);border-radius:10px;padding:8px 10px;font-size:11px;line-height:1.5;margin-bottom:10px}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--tx3);margin-right:4px;vertical-align:1px}
+.dot.on{background:var(--ok);box-shadow:0 0 5px var(--ok)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<!-- ===== 登录 / 注册 ===== -->
+<div id="authLayer">
+  <div class="authBrand">
+    <div class="authLogo">🏠</div>
+    <h1 class="authTitle">我们家 · 家庭中枢</h1>
+    <div class="authSub">一个账号，全家通用 · 换手机换平台数据跟着走</div>
+  </div>
+  <div class="authBox">
+    <div class="tabs">
+      <div class="tab on" onclick="authTab('login')">登录</div>
+      <div class="tab" onclick="authTab('reg')">注册</div>
+    </div>
+    <div id="authErr" class="authErr"></div>
+
+    <!-- 登录 -->
+    <div id="fLogin">
+      <div class="fld"><label>家庭号</label>
+        <input id="lFam" placeholder="例：limingjia" autocomplete="username">
+        <div class="hint">全家人填同一个，才能看到彼此的数据</div></div>
+      <div class="fld"><label>账号</label><input id="lUser" placeholder="你家的昵称" autocomplete="username"></div>
+      <div class="fld"><label>密码</label>
+        <div class="pwRow"><input id="lPw" type="password" placeholder="你的密码" autocomplete="currentPassword"><button class="pwTgl" onclick="tglPw('lPw',this)">👁</button></div>
+      </div>
+      <button class="btn" onclick="doLogin()">登 录</button>
+      <div class="authTip">没有账号？点上面「注册」<br>密码存在本机，换设备登录会做核对</div>
+    </div>
+
+    <!-- 注册 -->
+    <div id="fReg" class="hidden">
+      <div class="fld"><label>家庭号</label>
+        <input id="rFam" placeholder="例：limingjia">
+        <div class="hint">第一次注册就是创建家庭；家人注册时填同一个即可加入</div></div>
+      <div class="fld"><label>家庭名称</label><input id="rFamName" placeholder="例：李家小院（可留空）"></div>
+      <div class="fld"><label>账号</label>
+        <input id="rUser" placeholder="2-12位，中英文数字">
+        <div class="hint">注册后不能改，请想好</div></div>
+      <div class="fld"><label>你叫什么</label><input id="rName" placeholder="例：妈妈 / 小明"></div>
+      <div class="fld"><label>家庭身份</label>
+        <select id="rRel"><option>爸爸</option><option>妈妈</option><option selected>孩子</option><option>爷爷</option><option>奶奶</option><option>外公</option><option>外婆</option><option>其他</option></select></div>
+      <div class="fld"><label>头像</label>
+        <div class="row w" id="avaPick"></div></div>
+      <div class="fld"><label>密码</label>
+        <div class="pwRow"><input id="rPw" type="password" placeholder="至少 4 位"><button class="pwTgl" onclick="tglPw('rPw',this)">👁</button></div></div>
+      <div class="fld"><label>再输一次</label><input id="rPw2" type="password" placeholder="确认密码"></div>
+      <button class="btn gd" onclick="doReg()">创建账号并进入</button>
+      <div class="authTip">注册即表示同意：本工具仅供家庭内部使用<br>请设置强密码，家庭号相当于家门钥匙</div>
+    </div>
+
+    <div class="demoBox">
+      <b>第一次用？</b> 你先注册一个家庭号（比如 limingjia），再把<b>家庭号 + 你的账号 + 密码</b>告诉家人，他们在自己手机上选「登录」就能进来，数据自动互通。
+    </div>
+  </div>
+</div>
+
+<!-- ===== 主体 ===== -->
+<header class="hidden" id="appHead">
+  <h1>🏠 我们家 <em id="famLabel"></em></h1>
+  <div class="who" onclick="go('me')"><div class="ava" id="myAva">我</div><b id="myName">我</b></div>
+</header>
+
+<main class="hidden" id="appMain">
+
+<!-- 聊天 -->
+<section id="p-chat">
+  <div class="card">
+    <h3>💬 家庭群聊 <span class="sp" id="chatCnt"></span></h3>
+    <div id="chatList" style="max-height:44vh;overflow-y:auto;padding-right:2px"></div>
+    <div class="row" style="margin-top:9px">
+      <input id="chatIn" placeholder="说点什么…" onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="btn sm" onclick="sendChat()">发送</button>
+    </div>
+    <div class="acts">
+      <button class="btn sm gh" onclick="quickChat('我到家啦 🏠')">我到家啦</button>
+      <button class="btn sm gh" onclick="quickChat('记得吃饭 🍚')">记得吃饭</button>
+      <button class="btn sm gh" onclick="quickChat('今晚吃什么？')">今晚吃什么</button>
+      <button class="btn sm gh" onclick="quickChat('早点休息 🌙')">早点休息</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>📞 家人电话</h3>
+    <div class="g3" id="callGrid"></div>
+    <div class="small" style="margin-top:8px">设过手机号的点「拨打」会调起系统拨号盘，真能打通；没设的走页内模拟通话，挂断后在群里留一条记录。</div>
+  </div>
+</section>
+
+<!-- 家庭圈 -->
+<section id="p-post" class="hidden">
+  <div class="card">
+    <h3>✏️ 发一条</h3>
+    <textarea id="postIn" placeholder="分享家里的新鲜事…"></textarea>
+    <div class="row" style="margin-top:8px">
+      <input type="file" id="postImg" accept="image/*" class="hidden" onchange="pickImg(event)">
+      <button class="btn sm gh" onclick="document.getElementById('postImg').click()">🖼 加图</button>
+      <span class="small" id="imgTip"></span>
+      <button class="btn sm" style="margin-left:auto" onclick="addPost()">发布 +5分</button>
+    </div>
+  </div>
+  <div id="postList"></div>
+</section>
+
+<!-- 积分榜单 -->
+<section id="p-pts" class="hidden">
+  <div class="card" style="background:linear-gradient(135deg,rgba(255,182,72,.14),rgba(167,139,250,.10));border-color:rgba(255,210,74,.28)">
+    <div class="row">
+      <div style="flex:1">
+        <div class="small">我的积分</div>
+        <div style="font-size:31px;font-weight:800;color:var(--gold);line-height:1.15" id="myPts">0</div>
+        <div class="small" id="myRank">—</div>
+      </div>
+      <div style="text-align:right">
+        <button class="btn sm gd" onclick="checkin()">📅 每日签到 +4</button>
+        <div class="small" style="margin-top:5px" id="ckTip"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>🏆 全家排行</h3>
+    <div id="rankList"></div>
+  </div>
+  <div class="card">
+    <h3>🎁 积分商店</h3>
+    <div class="shop" id="shopList"></div>
+    <div class="small" style="margin-top:8px">兑换会扣分并记入流水，需家里同意才算数哦。</div>
+  </div>
+  <div class="card">
+    <h3>📖 攒分攻略</h3>
+    <div id="ruleList"></div>
+  </div>
+  <div class="card">
+    <h3>🧾 积分流水 <span class="sp" onclick="clearLog()" style="cursor:pointer">清空</span></h3>
+    <div id="logList"></div>
+  </div>
+</section>
+
+<!-- 家庭网盘 -->
+<section id="p-file" class="hidden">
+  <div class="card">
+    <h3>📁 上传文件</h3>
+    <input type="file" id="fileIn" class="hidden" onchange="upFile(event)">
+    <div class="g2">
+      <button class="btn sm" onclick="document.getElementById('fileIn').click()">📎 选文件上传</button>
+      <button class="btn sm gh" onclick="newNote()">📝 新建文本</button>
+    </div>
+    <div class="small" style="margin-top:7px">小图片与文本可直接存；超过 600KB 的文件不存内容，只记名录。上传 +3 分。</div>
+  </div>
+  <div class="card">
+    <h3>已保存</h3>
+    <div id="fileList"></div>
+  </div>
+</section>
+
+<!-- 日历 -->
+<section id="p-cal" class="hidden">
+  <div class="card">
+    <h3>📅 家庭日历</h3>
+    <div class="row" style="margin-bottom:8px">
+      <button class="btn sm gh" style="width:34px" onclick="mvMonth(-1)">‹</button>
+      <div style="flex:1;text-align:center;font-weight:700;font-size:14px" id="monLabel"></div>
+      <button class="btn sm gh" style="width:34px" onclick="mvMonth(1)">›</button>
+    </div>
+    <div class="cal" id="calGrid"></div>
+    <div id="dayBox" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- 家务 -->
+<section id="p-task" class="hidden">
+  <div class="card">
+    <h3>✅ 家务打卡</h3>
+    <div class="row" style="margin-bottom:7px">
+      <input id="tkName" placeholder="例：洗碗 / 倒垃圾" style="flex:1">
+      <select id="tkWho" style="width:86px"></select>
+    </div>
+    <button class="btn sm" onclick="addTask()">添加 +5分完成后</button>
+  </div>
+  <div class="card">
+    <div id="taskList"></div>
+  </div>
+  <div class="card">
+    <h3>📊 贡献统计</h3>
+    <div id="statList"></div>
+  </div>
+</section>
+
+<!-- 虚拟电脑 -->
+<section id="p-vc" class="hidden">
+  <div class="card">
+    <h3>💻 家庭虚拟电脑 <span class="sp" onclick="toggleSkin()" id="skinBtn">切换 Win 风格</span></h3>
+    <div class="vc" id="vc">
+      <div class="bar"><div class="dots"><i></i><i></i><i></i></div><span id="vcTitle">HomeOS · 家庭终端 v3.0</span></div>
+      <div class="scr" id="scr"></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <input id="cmd" placeholder="输入命令，回车执行（help 看全部）" onkeydown="if(event.key==='Enter')runCmd()">
+      <button class="btn sm" onclick="runCmd()">运行</button>
+    </div>
+    <div class="acts">
+      <button class="btn sm gh" onclick="boot()">🔄 重启</button>
+      <button class="btn sm gh" onclick="document.getElementById('cmd').value='tree';runCmd()">家谱</button>
+      <button class="btn sm gh" onclick="document.getElementById('cmd').value='riddle';runCmd()">猜谜</button>
+      <button class="btn sm gh" onclick="document.getElementById('cmd').value='clear';runCmd()">清屏</button>
+    </div>
+  </div>
+</section>
+
+<!-- 我的 / 同步 -->
+<section id="p-me" class="hidden">
+  <div class="card">
+    <h3>👤 我的账号</h3>
+    <div class="row">
+      <div class="ava" id="meAva" style="width:42px;height:42px;font-size:17px">我</div>
+      <div style="flex:1">
+        <div style="font-size:15px;font-weight:700" id="meName"></div>
+        <div class="small" id="meMeta"></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn sm" onclick="qrScan()">📷 扫码授权</button>
+      <button class="btn sm gh" onclick="logout()">退出登录</button>
+      <button class="btn sm dg" onclick="delAccount()">注销账号</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>☁️ 家庭云同步 <span class="sp"><span class="dot" id="syncDot"></span><span id="syncTxt">未开启</span></span></h3>
+    <div class="warnbar" id="bkTip">⏰ 还没备份过。建议现在就打包一次。</div>
+    <div class="warnbar" id="syncWarn"></div>
+    <div class="small" id="syncInfo" style="margin-bottom:9px"></div>
+    <div class="g2">
+      <button class="btn sm" id="syncBtn" onclick="toggleSync()">开启同步</button>
+      <button class="btn sm gh" onclick="syncNow()">立即同步一次</button>
+    </div>
+    <div class="acts">
+      <button class="btn sm gh" onclick="expData()">⬇ 导出备份</button>
+      <button class="btn sm gh" onclick="document.getElementById('impIn').click()">⬆ 导入合并</button>
+      <input type="file" id="impIn" accept=".json,.homehub" class="hidden" onchange="impData(event)">
+    </div>
+    <div class="small" style="margin-top:8px;line-height:1.6">
+      <b>怎么换手机登录？</b> 新手机打开这个网页 → <b>先「🔑 导入身份」</b>（填原密码核对）→ 再「📤 一键打包导入」把数据搬过来。<br>
+      <b>怎么加新家人？</b> 让他打开网页选「注册」，家庭号填你们的，注册完就能互通。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🔑 身份文件 <span class="sp">换手机靠它认回账号</span></h3>
+    <div class="warnbar" id="hkTip">还没导出过身份文件。<b>现在就导一份</b>，发到微信文件助手存着——换手机、清了数据，全靠它把账号认回来。</div>
+    <div class="acts">
+      <button class="btn sm gd" onclick="hkDoExport()">🔑 导出身份文件</button>
+      <button class="btn sm gh" onclick="document.getElementById('hkIn').click()">📥 导入身份</button>
+      <button class="btn sm gh" onclick="hkShowText()">📋 显示身份文本（不下载）</button>
+      <input type="file" id="hkIn" accept=".homekey,.json" class="hidden" onchange="hkDoImport(event)">
+    </div>
+    <div class="small" style="margin-top:8px;line-height:1.6">
+      文件里<b>只存密码的哈希，不含明文密码</b>；导入时必须填原密码核对，对不上就拒绝。<br>
+      把它当家门钥匙：别外传，存两份（微信文件助手 + U 盘/QQ）。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>☁️ 云同步（坚果云） <span class="sp" id="cloudState">未配置</span></h3>
+    <div class="small" style="line-height:1.6;margin-bottom:8px">
+      三样从坚果云 App 拿：<b>账号</b>（注册用的手机号/邮箱）、<b>应用密码</b>（设置→第三方应用管理→生成，<u>不是登录密码</u>）、服务器地址（不用改）。<br>
+      首次连接会<b>自动建好「家庭中枢」文件夹</b>，不用手动建。<br>
+      <b>手动同步</b>：你点上传，家人点拉取 —— 不是实时，约定好谁改完喊一声。
+    </div>
+    <div class="acts">
+      <input class="inp" id="clUser" placeholder="坚果云账号（手机号/邮箱）" style="flex:1;min-width:150px" autocomplete="off">
+    </div>
+    <div class="acts" style="margin-top:6px">
+      <input class="inp" id="clPass" type="password" placeholder="应用密码（不是登录密码）" style="flex:1;min-width:150px" autocomplete="off">
+    </div>
+    <div class="acts" style="margin-top:6px">
+      <input class="inp" id="clServer" placeholder="服务器地址" style="flex:1;min-width:150px" autocomplete="off">
+    </div>
+    <div class="acts" style="margin-top:8px">
+      <button class="btn sm gd" onclick="clSaveFromUI()">💾 保存设置</button>
+      <button class="btn sm" onclick="clTest()">🔌 测试连接</button>
+      <button class="btn sm gh" onclick="clClearPass()">🗑 清除密码</button>
+    </div>
+    <div class="acts" style="margin-top:6px">
+      <button class="btn sm" onclick="clPush()">📤 上传到云端</button>
+      <button class="btn sm" onclick="clPull()">📥 从云端拉取</button>
+    </div>
+    <textarea id="cloudLog" readonly placeholder="同步日志…" style="width:100%;height:88px;margin-top:8px;font-size:11px;line-height:1.5;background:rgba(0,0,0,.25);color:#9fe8c6;border:1px solid rgba(62,207,142,.25);border-radius:8px;padding:6px 8px;resize:vertical"></textarea>
+    <div class="small" style="margin-top:6px;line-height:1.6">
+      断网或云盘没连上，页面<b>照常能当单机版用</b>，数据还在本机。AppKey/应用密码只存在你自己手机里，不上传。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>☁️ 云同步（Cloudflare KV）<span class="sp" id="cfState">未连接</span></h3>
+    <div class="small" style="margin-top:4px;line-height:1.6">
+      全家打开<b>同一个网址</b>就是同一份数据，不用坚果云、不用 Alist、不用装软件。
+    </div>
+    <div class="acts" style="margin-top:8px">
+      <input class="inp" id="cfUrl" placeholder="接口地址（同源自动填 /api）" style="flex:1;min-width:180px" autocomplete="off">
+    </div>
+    <div class="acts" style="margin-top:6px">
+      <input class="inp" id="cfFam" placeholder="家庭名（英文或数字，如 myhome）" style="flex:1;min-width:180px" autocomplete="off">
+    </div>
+    <div class="acts" style="margin-top:8px">
+      <button class="btn sm gd" id="cfBtn" onclick="cfAuto(!CF_ON)">开启云同步</button>
+      <button class="btn sm" onclick="cfPull(false)">📥 立即拉取</button>
+      <button class="btn sm" onclick="cfPush(false)">📤 立即上传</button>
+    </div>
+    <textarea id="cfLog" readonly placeholder="同步日志…" style="width:100%;height:72px;margin-top:8px;font-size:11px;line-height:1.5;background:rgba(0,0,0,.25);color:#9fe8c6;border:1px solid rgba(62,207,142,.25);border-radius:8px;padding:6px 8px;resize:vertical"></textarea>
+    <div class="small" style="margin-top:6px;line-height:1.6">
+      开启后：停手约 20 秒自动上传，每 30 秒拉取家人的新内容。<b>只补不覆盖</b>，两人同时改也不会互相抹掉。<br>
+      云上没连上时，页面<b>照常当单机版用</b>，数据还在本机。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📤 一键打包 <span class="sp" id="packState"></span></h3>
+    <div class="acts">
+      <button class="btn sm" onclick="packDoExport()">📤 一键打包分享</button>
+      <button class="btn sm gh" onclick="document.getElementById('packIn').click()">📥 导入打包</button>
+      <input type="file" id="packIn" accept=".homepack,.json" class="hidden" onchange="packDoImport(event)">
+    </div>
+    <div class="small" style="margin-top:8px;line-height:1.6">
+      导出的 <b>.homepack</b> 手机和电脑<b>互相都能读</b>，只补对方那半份，<b>不会覆盖你本机数据</b>。<br>
+      设备支持就直接调起分享发微信；不支持会自动改为下载，你再自己发。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📮 怎么传给家里人</h3>
+    <div class="small" style="line-height:1.75">
+      <b>iPhone 取 key：</b>Safari 里点分享 →「导出」→ 存成文件 → 微信/QQ 发出来。<br>
+      <b>安卓收 HTML：</b>收到后<b>先移到固定目录</b>（比如 <b>Download/家庭中枢/</b>），<br>　以后<b>只从那个位置用 Chrome 打开</b>——路径固定，数据才始终在同一份里。<br>
+      <b>别直接从 QQ/微信里点开</b>，那样换一次路径就换一份空数据。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>👨‍👩‍👧 家庭成员 / 家谱</h3>
+    <div id="famList"></div>
+    <div class="row" style="margin-top:8px">
+      <input id="mName" placeholder="名字" style="flex:1">
+      <select id="mRel" style="width:84px"><option>爸爸</option><option>妈妈</option><option>孩子</option><option>爷爷</option><option>奶奶</option><option>其他</option></select>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <input id="mPhone" placeholder="手机号（选填，可直拨）" style="flex:1">
+      <button class="btn sm" onclick="addMember()">添加</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>⚙️ 数据管理</h3>
+    <div class="g2">
+      <button class="btn sm gh" onclick="wipe()">清空本机数据</button>
+      <button class="btn sm gh" onclick="about()">关于</button>
+    </div>
+    <div class="small" style="margin-top:8px;line-height:1.6">
+      登录后，数据会<b>自动备份到同一家庭号的共享空间</b>：换手机、换浏览器、换电脑，登录同一个账号就能拿回来。<br>
+      共享空间用家庭号区分、靠密码核对，请别把家庭号告诉外人。
+    </div>
+  </div>
+</section>
+
+</main>
+
+<nav class="hidden" id="appNav">
+  <div class="nb on" data-p="chat" onclick="go('chat')"><i>💬</i><s>聊天</s></div>
+  <div class="nb" data-p="post" onclick="go('post')"><i>📝</i><s>家庭圈</s></div>
+  <div class="nb" data-p="pts" onclick="go('pts')"><i>🏆</i><s>积分</s></div>
+  <div class="nb" data-p="file" onclick="go('file')"><i>📁</i><s>网盘</s></div>
+  <div class="nb" data-p="cal" onclick="go('cal')"><i>📅</i><s>日历</s></div>
+  <div class="nb" data-p="task" onclick="go('task')"><i>✅</i><s>家务</s></div>
+  <div class="nb" data-p="vc" onclick="go('vc')"><i>💻</i><s>虚拟电脑</s></div>
+  <div class="nb" data-p="me" onclick="go('me')"><i>👤</i><s>我的</s></div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   我们家 · 家庭中枢 v3
+   账号体系（家庭号+账号+密码） + 跨设备云同步 + 积分 + WiFi 直连
+   无服务器：云端只用公共 Board 镜像；登录仅本机核对，非强鉴权
+   ============================================================ */
+var _HS='homehub_';
+function hk(){return _HS+(IDB.fam||'default')+'_'+currentUser;}
+var IDB={fam:'',famName:'',users:{}};
+var currentUser='',ME={id:'m1',name:'我',rel:'孩子',ava:'🙂'};
+var DB={posts:[],chats:[],files:[],tasks:[],events:[],log:[],members:[],points:{},meta:{}};
+
+var LS={get:function(k,d){try{var v=localStorage.getItem(hk()+'_'+k);return v?JSON.parse(v):d;}catch(e){return d;}},
+        set:function(k,v){try{localStorage.setItem(hk()+'_'+k,JSON.stringify(v));}catch(e){}}};
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('on');},2100);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function hash(s){var h1=5381,h2=0;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1=((h1<<5)+h1+c)>>>0;h2=((h2<<7)+h2+c*7)>>>0;}return ('x'+h1.toString(16)+h2.toString(16)).slice(0,12);}
+function nowT(){var d=new Date();return d.getMonth()+1+'月'+d.getDate()+'日 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+var AVAS=['🙂','😎','👧','👦','👩','👨','👵','👴','🧒','🐱','🐶','🌸'];
+
+/* ---------- 账号库（含云备份） ---------- */
+var REG=_HS+'registry';
+function loadReg(){try{var r=JSON.parse(localStorage.getItem(REG)||'{}');IDB=Object.assign({fam:'',famName:'',users:{}},r);}catch(e){}}
+function saveReg(){try{localStorage.setItem(REG,JSON.stringify(IDB));}catch(e){} pushReg();}
+var rcTimer=null;
+function pushReg(){clearTimeout(rcTimer);rcTimer=setTimeout(function(){var B=getBoard();if(B)B.put('registry',IDB,86400);},1200);}
+function pullReg(cb){var B=getBoard();if(!B)return cb&&cb(false);B.get('registry',function(v){
+  if(v&&v.users&&Object.keys(v.users).length){var merged=Object.assign({},v);
+    merged.users=Object.assign({},v.users,IDB.users);
+    IDB=merged;try{localStorage.setItem(REG,JSON.stringify(IDB));}catch(e){}
+    cb&&cb(true);}else cb&&cb(false);});}
+
+/* ---------- 登录界面 ---------- */
+var pickAva='🙂';
+function initAuth(){
+  var box=document.getElementById('avaPick');
+  box.innerHTML=AVAS.map(function(a){return '<div class="ava" data-a="'+a+'" onclick="pickAvaFn(\''+a+'\')" style="width:31px;height:31px;font-size:15px;cursor:pointer;border:2px solid '+(a===pickAva?'var(--pri)':'transparent')+'">'+a+'</div>';}).join('');
+  var saved='';try{saved=localStorage.getItem(_HS+'last')||'';}catch(e){}
+  if(saved){try{var o=JSON.parse(saved);document.getElementById('lFam').value=o.f||'';document.getElementById('lUser').value=o.u||'';}catch(e){}}
+}
+function pickAvaFn(a){pickAva=a;initAuth();}
+function authTab(t){
+  document.querySelectorAll('#authLayer .tab').forEach(function(e,i){e.classList.toggle('on',t==='login'?i===0:i===1);});
+  document.getElementById('fLogin').classList.toggle('hidden',t!=='login');
+  document.getElementById('fReg').classList.toggle('hidden',t!=='reg');
+  document.getElementById('authErr').style.display='none';
+}
+function tglPw(id,btn){var i=document.getElementById(id);i.type=i.type==='password'?'text':'password';btn.textContent=i.type==='password'?'👁':'🙈';}
+function aerr(m){var e=document.getElementById('authErr');e.textContent=m;e.style.display='block';}
+function normFam(s){return String(s||'').toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g,'').slice(0,16);}
+
+function doReg(){
+  var fam=normFam(document.getElementById('rFam').value);
+  var famName=document.getElementById('rFamName').value.trim()||fam;
+  var user=document.getElementById('rUser').value.trim().slice(0,12);
+  var nm=document.getElementById('rName').value.trim()||user;
+  var rel=document.getElementById('rRel').value;
+  var p1=document.getElementById('rPw').value,p2=document.getElementById('rPw2').value;
+  if(!fam)return aerr('请填家庭号（字母数字，例：limingjia）');
+  if(!user)return aerr('请填账号');
+  if(p1.length<4)return aerr('密码至少 4 位');
+  if(p1!==p2)return aerr('两次密码不一致');
+  loadReg();
+  if(IDB.fam&&IDB.fam!==fam){/* 切家庭前确认 */ if(!confirm('本机已有家庭「'+IDB.fam+'」，注册新家庭会切走本地缓存（云端数据不受影响）。继续？'))return;}
+  var first=!IDB.fam||IDB.fam!==fam;
+  if(first){IDB={fam:fam,famName:famName,users:{}};}
+  if(IDB.users[user]&&IDB.users[user].pass&&IDB.users[user].pass!==hash(p1))return aerr('账号「'+user+'」在本家庭已存在，换个名字或直接登录');
+  var mid='m_'+hash(fam+user).slice(1,7);
+  IDB.users[user]={pass:hash(p1),name:nm,rel:rel,ava:pickAva,mid:mid};
+  IDB.famName=famName;
+  saveReg();
+  pushRegistry();
+  enterApp(user,true);
+  DB.members=upsertMe(DB.members);save();
+  toast('🎉 账号创建成功，欢迎加入「'+famName+'」');
+}
+function doLogin(){
+  var fam=normFam(document.getElementById('lFam').value);
+  var user=document.getElementById('lUser').value.trim();
+  var pw=document.getElementById('lPw').value;
+  if(!fam||!user)return aerr('请填家庭号和账号');
+  loadReg();
+  var tryLocal=IDB.users[user]&&IDB.fam===fam&&IDB.users[user].pass===hash(pw);
+  if(tryLocal){try{localStorage.setItem(_HS+'last',JSON.stringify({f:fam,u:user,p:hash(pw)}));}catch(e){}
+    return enterApp(user,false);}
+  // 本机没有 → 去云端找
+  var B=getBoard();if(!B)return aerr('本设备不支持自动同步，请在本机注册的账号上登录');
+  document.getElementById('lPw').setAttribute('readonly','');
+  B.get('registry',function(v){
+    document.getElementById('lPw').removeAttribute('readonly');
+    if(!v||!v.users||!v.users[user])return aerr('云端没找到这个账号，检查家庭号与账号，或先注册');
+    if(v.fam!==fam)return aerr('账号「'+user+'」不属于家庭「'+fam+'」');
+    if(v.users[user].pass!==hash(pw))return aerr('密码不对（新设备首次登录会核对密码）');
+    try{localStorage.setItem(REG,JSON.stringify(v));localStorage.setItem(_HS+'last',JSON.stringify({f:fam,u:user,p:hash(pw)}));}catch(e){}
+    loadReg();enterApp(user,false);
+    toast('☁️ 已从云端同步账号，欢迎回来');
+  });
+}
+function pushRegistry(){
+  try{
+    var B=getBoard();if(!B)return;
+    loadReg();
+    B.put('registry',{_t:Date.now(),fam:IDB.fam,famName:IDB.famName,users:IDB.users},86400);
+  }catch(e){}
+}
+function pullRegistry(cb){
+  var B=getBoard();if(!B)return cb&&cb(false);
+  B.get('registry',function(v){
+    if(!v||!v.users)return cb&&cb(false);
+    try{
+      var local=IDB;
+      loadReg();
+      var merged=(IDB.fam===v.fam)?Object.assign({},v.users,local.users||{}):v.users;
+      IDB={fam:v.fam,famName:v.famName||v.fam,users:merged};
+      saveReg();
+    }catch(e){}
+    cb&&cb(true);
+  });
+}
+function restoreFromCloud(cb){
+  pullRegistry(function(ok){
+    if(!ok)return cb&&cb('云端没有家庭数据，先由一台设备开启同步并上传');
+    pullCloud(function(ok2,n){
+      try{saveLocalOnly();}catch(e){}
+      renderAll();
+      cb&&cb(ok2?('☁️ 已取回云端数据，更新 '+n+' 条'):'☁️ 已连上云端，本机已是最新');
+    });
+  });
+}
+function enterApp(user,isNew){
+  currentUser=user;loadReg();
+  var u=IDB.users[user];if(!u)return;
+  ME={id:u.mid||('m_'+user),name:u.name||user,rel:u.rel||'孩子',ava:u.ava||'🙂'};
+  load();
+  if(isNew||!DB.members.some(function(m){return m.id===ME.id;})){DB.members=upsertMe(DB.members);save();}
+  document.getElementById('authLayer').style.display='none';
+  ['appHead','appMain','appNav'].forEach(function(i){document.getElementById(i).classList.remove('hidden');});
+  document.getElementById('myAva').textContent=ME.ava;
+  document.getElementById('myName').textContent=ME.name;
+  document.getElementById('meAva').textContent=ME.ava;
+  document.getElementById('meName').textContent=ME.name+' · '+ME.rel;
+  document.getElementById('famLabel').textContent='· '+IDB.famName;
+  document.getElementById('meMeta').textContent='家庭号 '+IDB.fam+' · 账号 '+user;
+  renderAll();go('chat');
+  setTimeout(function(){
+    if(getBoard()){syncAuto(true);setTimeout(pushRegistry,900);}
+  },500);
+}
+function qrScan(){
+  const v=(prompt('把电脑上显示的二维码内容（或口令）粘到这里：')||'').trim();
+  if(!v) return;
+  if(typeof qrConfirm==='function') qrConfirm(v); else toast('本机没有扫码模块','o');
+}
+function logout(){if(confirm('退出登录？数据已存在云端和本机，再登回来还在。')){location.reload();}}
+function delAccount(){
+  if(!confirm('注销账号「'+currentUser+'」？本机该账号的聊天、帖子、积分都会被删除，云端备份也会在下一次同步时失效。'))return;
+  loadReg();delete IDB.users[currentUser];saveReg();
+  try{var keys=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf(hk())===0)keys.push(k);}keys.forEach(function(k){localStorage.removeItem(k);});}catch(e){}
+  try{localStorage.removeItem(_HS+'last');}catch(e){}
+  location.reload();
+}
+function upsertMe(arr){arr=arr||[];var f=false;arr.forEach(function(m,i){if(m.id===ME.id){arr[i]={id:ME.id,name:ME.name,rel:ME.rel,ava:ME.ava,phone:m.phone||''};f=true;}});
+  if(!f)arr.push({id:ME.id,name:ME.name,rel:ME.rel,ava:ME.ava,phone:''});return arr;}
+
+/* ---------- 数据 ---------- */
+function load(){DB.chats=LS.get('chats',[]);DB.posts=LS.get('posts',[]);DB.files=LS.get('files',[]);
+  DB.tasks=LS.get('tasks',[]);DB.events=LS.get('events',[]);DB.log=LS.get('log',[]);
+  DB.members=LS.get('members',[]);DB.points=LS.get('points',{});DB.meta=LS.get('meta',{});}
+function save(){LS.set('chats',DB.chats);LS.set('posts',DB.posts);LS.set('files',DB.files);LS.set('tasks',DB.tasks);
+  LS.set('events',DB.events);LS.set('log',DB.log);LS.set('members',DB.members);LS.set('points',DB.points);LS.set('meta',DB.meta);
+  clearTimeout(save._t);save._t=setTimeout(pushCloud,900);}
+function avatar(id){var m=DB.members.filter(function(x){return x.id===id;})[0];return m?m.ava:'🙂';}
+function mname(id){var m=DB.members.filter(function(x){return x.id===id;})[0];return m?m.name:'家人';}
+
+/* ---------- 积分 ---------- */
+var PRULE=[{k:'chat',t:'发一条群聊',p:2},{k:'post',t:'发一条家庭圈',p:5},{k:'like',t:'收到一个赞',p:1},
+ {k:'task',t:'完成一项家务',p:5},{k:'file',t:'上传一个文件',p:3},{k:'call',t:'打一次家庭电话',p:3},{k:'checkin',t:'每日签到',p:4}];
+var SHOP=[{id:'s1',e:'🧹',n:'免做一次家务',c:30},{id:'s2',e:'🍲',n:'指定今晚吃什么',c:40},
+ {id:'s3',e:'🎬',n:'点播家庭电影',c:50},{id:'s4',e:'🎮',n:'多玩半小时',c:60},
+ {id:'s5',e:'🙈',n:'家庭免批评券',c:80},{id:'s6',e:'🎁',n:'愿望小物',c:200}];
+function ptsOf(who){return DB.points[who]||0;}
+function pts(k,who){who=who||ME.id;var r=PRULE.filter(function(x){return x.k===k;})[0];var p=r?r.p:1;
+  DB.points[who]=(DB.points[who]||0)+p;
+  DB.log.unshift({id:uid(),ts:Date.now(),who:who,what:r?r.t:k,p:p});
+  DB.log=DB.log.slice(0,300);save();}
+function spend(n,what){DB.points[ME.id]=(DB.points[ME.id]||0)-n;
+  DB.log.unshift({id:uid(),ts:Date.now(),who:ME.id,what:what||'积分兑换',p:-n});DB.log=DB.log.slice(0,300);save();}
+function checkin(){var d=new Date().toDateString();if(DB.meta.ck===d)return toast('今天已经签过啦，明天再来 🌙');
+  DB.meta.ck=d;pts('checkin');renderPts();toast('签到成功 +4 分');}
+function buy(id){var g=SHOP.filter(function(x){return x.id===id;})[0];if(!g)return;
+  if(ptsOf(ME.id)<g.c)return toast('还差 '+(g.c-ptsOf(ME.id))+' 分，再攒攒 💪');
+  if(!confirm('用 '+g.c+' 分兑换「'+g.n+'」？'))return;
+  spend(g.c,'兑换：'+g.n);
+  DB.chats.push({id:uid(),ts:Date.now(),by:'sys',txt:'🎁 '+ME.name+' 用 '+g.c+' 积分兑换了「'+g.n+'」'});
+  save();renderPts();toast('兑换成功，已通知家里 🎉');}
+
+/* ---------- 页面 ---------- */
+function go(p){
+  ['chat','post','pts','file','cal','task','vc','me'].forEach(function(x){
+    document.getElementById('p-'+x).classList.toggle('hidden',x!==p);});
+  document.querySelectorAll('.nb').forEach(function(n){n.classList.toggle('on',n.dataset.p===p);});
+  ({chat:renderChat,post:renderPost,pts:renderPts,file:renderFile,cal:renderCal,task:renderTask,vc:renderVC,me:renderMe})[p]();
+  window.scrollTo(0,0);
+}
+function renderAll(){renderChat();renderMe();}
+
+/* 聊天 */
+function sendChat(){var i=document.getElementById('chatIn'),v=i.value.trim();if(!v)return;
+  DB.chats.push({id:uid(),ts:Date.now(),by:ME.id,txt:v});i.value='';pts('chat');save();renderChat();}
+function quickChat(s){document.getElementById('chatIn').value=s;sendChat();}
+function delChat(id){DB.chats=DB.chats.filter(function(c){return c.id!==id;});save();renderChat();}
+function renderChat(){
+  var L=DB.chats.slice(-120),h='';
+  L.forEach(function(c){
+    if(c.by==='sys'){h+='<div class="msg sys"><span>'+esc(c.txt)+'</span></div>';return;}
+    var me=c.by===ME.id;
+    h+='<div class="msg '+(me?'me':'')+'"><div class="ava" style="background:linear-gradient(135deg,'+(me?'#4f8cff,#6fa1ff':'#3a4354,#4d5a72')+')">'+avatar(c.by)+'</div>'
+      +'<div class="bub">'+esc(c.txt)+'<div class="t">'+(me?'我':esc(mname(c.by)))+' · '+nowT(c.ts)+'</div></div></div>';
+  });
+  var el=document.getElementById('chatList');
+  if(!L.length)el.innerHTML='<div class="empty"><span class="ic">💬</span>还没有消息，说句“我到家啦”试试</div>';
+  else{el.innerHTML=h;el.scrollTop=el.scrollHeight;}
+  document.getElementById('chatCnt').textContent=DB.chats.length+' 条';
+  var g=DB.members.filter(function(m){return m.id!==ME.id;});
+  document.getElementById('callGrid').innerHTML=g.map(function(m){
+    return '<div style="background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:9px;text-align:center">'
+      +'<div class="ava" style="width:32px;height:32px;margin:0 auto 4px;font-size:14px;background:linear-gradient(135deg,#3a4354,#4d5a72)">'+m.ava+'</div>'
+      +'<div style="font-size:11.5px;font-weight:600">'+esc(m.name)+'</div>'
+      +'<button class="btn sm" style="margin-top:5px;width:100%" onclick="call(\''+m.id+'\')">📞 拨打</button></div>';
+  }).join('')||'<div class="small">还没有其他成员，去「我的」添加</div>';
+}
+var calling=false;
+function call(id){
+  var m=DB.members.filter(function(x){return x.id===id;})[0];if(!m)return;
+  if(m.phone){
+    DB.chats.push({id:uid(),ts:Date.now(),by:'sys',txt:'📞 '+ME.name+' 呼叫 '+m.name});
+    save();
+    if(confirm('拨打给 '+m.name+'（'+m.phone+'）？')){location.href='tel:'+m.phone;}
+    return;
+  }
+  if(calling)return;calling=true;
+  DB.chats.push({id:uid(),ts:Date.now(),by:'sys',txt:'📞 '+ME.name+' 呼叫 '+m.name+'…'});save();
+  toast('📞 正在呼叫 '+m.name+'…（模拟）');
+  setTimeout(function(){
+    DB.chats.push({id:uid(),ts:Date.now(),by:'sys',txt:'📞 通话结束 · '+m.name+' · 3分20秒'});
+   pts('call');save();if(document.getElementById('p-chat').classList.contains('hidden')===false)renderChat();
+    calling=false;toast('通话结束 +3 分');
+  },4000);
+}
+
+/* 家庭圈 */
+var imgData='';
+function pickImg(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){var im=new Image();im.onload=function(){
+    var w=Math.min(640,im.width),h=Math.round(im.height*w/im.width),c=document.createElement('canvas');
+    c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);imgData=c.toDataURL('image/jpeg',.72);
+    document.getElementById('imgTip').textContent='图片已就绪 ✓';};im.src=r.result;};r.readAsDataURL(f);}
+function addPost(){var v=document.getElementById('postIn').value.trim();if(!v&&!imgData)return toast('写点什么再发吧');
+  DB.posts.unshift({id:uid(),ts:Date.now(),by:ME.id,txt:v,img:imgData||'',likes:[],cmts:[]});
+  document.getElementById('postIn').value='';imgData='';document.getElementById('imgTip').textContent='';
+  pts('post');save();renderPost();toast('已发布 +5 分');}
+function like(p){var i=DB.posts.findIndex(function(x){return x.id===p});if(i<0)return;
+  var a=DB.posts[i].likes||[];if(a.indexOf(ME.id)>=0)return;
+  a.push(ME.id);DB.posts[i].likes=a;if(DB.posts[i].by!==ME.id)pts('like',DB.posts[i].by);
+  save();renderPost();}
+function cmt(p){var v=prompt('说点什么：');if(!v)return;var i=DB.posts.findIndex(function(x){return x.id===p});if(i<0)return;
+  DB.posts[i].cmts=(DB.posts[i].cmts||[]).concat([{by:ME.id,txt:v.slice(0,100)}]);save();renderPost();}
+function delPost(p){if(!confirm('删除这条？'))return;DB.posts=DB.posts.filter(function(x){return x.id!==p});save();renderPost();}
+function renderPost(){
+  var el=document.getElementById('postList');
+  if(!DB.posts.length){el.innerHTML='<div class="card"><div class="empty"><span class="ic">📝</span>还没有动态，发第一条吧</div></div>';return;}
+  el.innerHTML=DB.posts.map(function(p){
+    var liked=(p.likes||[]).indexOf(ME.id)>=0;
+    return '<div class="post"><div class="hd"><div class="ava" style="background:linear-gradient(135deg,#4f8cff,#a78bfa)">'+avatar(p.by)+'</div>'
+      +'<b>'+esc(mname(p.by))+'</b><span class="small">'+nowT(p.ts)+'</span>'
+      +(p.by===ME.id?'<span style="margin-left:auto;color:var(--tx3);cursor:pointer" onclick="delPost(\''+p.id+'\')">🗑</span>':'')+'</div>'
+      +(p.txt?'<div class="tx">'+esc(p.txt)+'</div>':'')
+      +(p.img?'<div class="im"><img src="'+p.img+'"></div>':'')
+      +'<div class="ft"><span class="'+(liked?'on':'')+'" onclick="like(\''+p.id+'\')">'+(liked?'❤️':'🤍')+' '+((p.likes||[]).length||'')+'</span>'
+      +'<span onclick="cmt(\''+p.id+'\')">💬 '+((p.cmts||[]).length||'')+'</span></div>'
+      +((p.cmts||[]).length?'<div class="cmt">'+p.cmts.map(function(c){return '<div><b>'+esc(mname(c.by))+'</b> '+esc(c.txt)+'</div>';}).join('')+'</div>':'')
+      +'</div>';
+  }).join('');
+}
+
+/* 积分 */
+function renderPts(){
+  document.getElementById('myPts').textContent=ptsOf(ME.id);
+  var r=rank();var me=r.findIndex(function(x){return x.id===ME.id;});
+  document.getElementById('myRank').textContent=me>=0?('全家第 '+(me+1)+' 名 · '+r[me].name):'—';
+  document.getElementById('ckTip').textContent=DB.meta.ck==new Date().toDateString()?'今日已签到 ✓':'今天还没签到';
+  var mx=r[0]?r[0].p:1;
+  document.getElementById('rankList').innerHTML=r.length?r.map(function(x,i){
+    var md=['🥇','🥈','🥉'][i]||(i+1);
+    return '<div class="rank"><div class="no">'+md+'</div><div class="ava" style="background:linear-gradient(135deg,#4f8cff,#a78bfa)">'+x.ava+'</div>'
+      +'<div class="info"><b>'+esc(x.name)+'</b><div class="pbar"><i style="width:'+Math.max(4,Math.round(x.p/mx*100))+'%"></i></div></div>'
+      +'<div class="pt"><b>'+x.p+'</b><s class="small" style="text-decoration:none">分</s></div></div>';
+  }).join(''):'<div class="empty"><span class="ic">🏆</span>还没开始，先去签到</div>';
+  document.getElementById('shopList').innerHTML=SHOP.map(function(g){
+    var ok=ptsOf(ME.id)>=g.c;
+    return '<div class="gd2"><div class="e">'+g.e+'</div><b>'+g.n+'</b><div class="c">'+g.c+' 分</div>'
+      +'<button class="btn sm '+(ok?'gd':'gh')+'" style="width:100%" onclick="buy(\''+g.id+'\')">'+(ok?'兑换':'还差'+(g.c-ptsOf(ME.id)))+'</button></div>';
+  }).join('');
+  document.getElementById('ruleList').innerHTML=PRULE.map(function(r2){
+    return '<div class="row" style="padding:5px 0"><span class="tag p">+'+r2.p+'</span><span style="flex:1;font-size:12.5px">'+r2.t+'</span></div>';}).join('');
+  document.getElementById('logList').innerHTML=DB.log.length?DB.log.slice(0,30).map(function(l){
+    return '<div class="row" style="padding:5px 0;font-size:11.5px"><span style="flex:1">'+esc(mname(l.who))+' · '+esc(l.what)+'</span>'
+      +'<b style="color:'+(l.p>0?'var(--ok)':'var(--bad)')+'">'+(l.p>0?'+':'')+l.p+'</b></div>';}).join('')
+    :'<div class="empty"><span class="ic">🧾</span>暂无记录</div>';
+}
+function rank(){return DB.members.map(function(m){return {id:m.id,name:m.name,ava:m.ava,p:ptsOf(m.id)};}).sort(function(a,b){return b.p-a.p;});}
+function clearLog(){if(confirm('清空积分流水？')){DB.log=[];save();renderPts();}}
+
+/* 网盘 */
+function upFile(e){var f=e.target.files[0];if(!f)return;
+  if(f.size>600000){DB.files.unshift({id:uid(),ts:Date.now(),by:ME.id,n:f.name,s:f.size,big:true,txt:''});
+    save();renderFile();return toast('文件较大，只记录了名录');}
+  var r=new FileReader();r.onload=function(){
+    var txt='';if(f.type.indexOf('image/')===0)txt=r.result;
+    else if(f.type.indexOf('text/')===0||/\.(txt|md|json|csv|js|py)$/i.test(f.name))txt=r.result;
+    else txt='__B64__'+r.result;
+    DB.files.unshift({id:uid(),ts:Date.now(),by:ME.id,n:f.name,s:f.size,t:txt,big:false});
+    pts('file');save();renderFile();toast('已保存 +3 分');};
+  if(f.type.indexOf('text/')===0||/\.(txt|md|json|csv|js|py)$/i.test(f.name))r.readAsText(f);else r.readAsDataURL(f);
+}
+function newNote(){var t=prompt('文本文件名：','家庭备忘.txt');if(!t)return;
+  DB.files.unshift({id:uid(),ts:Date.now(),by:ME.id,n:t,s:0,t:'',note:true});save();renderFile();}
+function editFile(id){var i=DB.files.findIndex(function(x){return x.id===id;});if(i<0)return;
+  var v=prompt('编辑内容：',DB.files[i].t||'');if(v===null)return;DB.files[i].t=v;save();renderFile();}
+function dlFile(id){var f=DB.files.filter(function(x){return x.id===id;})[0];if(!f)return;
+  var c=f.t||'';if(c.indexOf('__B64__')===0)c=atob(c.slice(7));
+  if(f.note||/^data:text/.test(c)||!f.note&&f.n.indexOf('.')<0&&!/^data:/.test(c)){
+    var a=document.createElement('a');a.href=c.indexOf('__B64__')===0?'data:application/octet-stream;base64,'+c.slice(7)
+      :(/^data:|^blob:/.test(c)?c:'data:text/plain;charset=utf-8,'+encodeURIComponent(c));
+    a.download=f.n;document.body.appendChild(a);a.click();document.body.removeChild(a);return;}
+  var w=window.open('');if(w){w.document.write('<img src="'+c+'" style="max-width:100%">');w.document.close();}}
+function delFile(id){if(!confirm('删除？'))return;DB.files=DB.files.filter(function(x){return x.id!==id});save();renderFile();}
+function renderFile(){
+  var el=document.getElementById('fileList');
+  if(!DB.files.length){el.innerHTML='<div class="empty"><span class="ic">📁</span>还没有文件</div>';return;}
+  el.innerHTML=DB.files.map(function(f){
+    var ic=/^data:image/.test(f.t)?'🖼':f.note?'📝':/\.(pdf)$/i.test(f.n)?'📕':'📄';
+    return '<div class="fi"><div class="ic">'+ic+'</div><div class="nm"><b>'+esc(f.n)+'</b>'
+      +'<s>'+esc(mname(f.by))+' · '+nowT(f.ts)+(f.big?' · 仅名录':'')+'</s></div>'
+      +(f.note||(f.t&&!/^data:/.test(f.t))?'<button class="btn sm gh" onclick="editFile(\''+f.id+'\')">编辑</button>':'')
+      +'<button class="btn sm gh" onclick="dlFile(\''+f.id+'\')">下载</button>'
+      +'<button class="btn sm dg" onclick="delFile(\''+f.id+'\')">删</button></div>';
+  }).join('');
+}
+
+/* 日历 */
+var cur=new Date(),sel=null;
+function mvMonth(n){cur.setMonth(cur.getMonth()+n);renderCal();}
+function renderCal(){
+  var y=cur.getFullYear(),m=cur.getMonth();
+  document.getElementById('monLabel').textContent=y+' 年 '+(m+1)+' 月';
+  var first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  var prev=new Date(y,m,0).getDate();var h=['日','一','二','三','四','五','六'].map(function(d){return '<div class="h">'+d+'</div>';}).join('');
+  var cells=[];for(var i=first-1;i>=0;i--)cells.push({d:prev-i,other:true});
+  for(var d2=1;d2<=days;d2++)cells.push({d:d2,other:false});
+  var tail=7-cells.length%7;if(tail<7)for(var j=1;j<=tail;j++)cells.push({d:j,other:true});
+  var td=new Date();
+  h+=cells.map(function(c){
+    var ds=y+'-'+(m+1)+'-'+c.d;
+    var has=DB.events.some(function(e){return e.date===ds;});
+    var isT=c.d===td.getDate()&&m===td.getMonth()&&y===td.getFullYear();
+    return '<div class="cd '+(c.other?'other ':'')+(isT?'today ':'')+(has?'has':'')+'" onclick="pickDay(\''+ds+'\','+c.other+')">'+c.d+'</div>';
+  }).join('');
+  document.getElementById('calGrid').innerHTML=h;
+  if(sel)dayBox(sel);else document.getElementById('dayBox').innerHTML='<div class="small">点一个日期添加家庭安排（体检、生日、缴费…）</div>';
+}
+function pickDay(ds,other){if(other)return;sel=ds;dayBox(ds);}
+function dayBox(ds){
+  var L=DB.events.filter(function(e){return e.date===ds;});
+  document.getElementById('dayBox').innerHTML='<div class="row" style="margin-bottom:7px"><b style="font-size:13px">'+ds+'</b></div>'
+    +'<div class="row"><input id="evIn" placeholder="安排（如：妈妈复查胃）" style="flex:1"><button class="btn sm" onclick="addEv(\''+ds+'\')">加</button></div>'
+    +(L.length?'<div style="margin-top:8px">'+L.map(function(e){
+      return '<div class="task"><div class="ck" style="border-style:dashed">📌</div><div class="tn">'+esc(e.txt)+(e.who?' · '+esc(mname(e.who)):'')+'</div><div class="del" onclick="delEv(\''+e.id+'\')">×</div></div>';}).join('')+'</div>':'');
+}
+function addEv(ds){var v=document.getElementById('evIn').value.trim();if(!v)return;
+  DB.events.push({id:uid(),date:ds,txt:v,who:ME.id});save();renderCal();toast('已添加');}
+function delEv(id){DB.events=DB.events.filter(function(e){return e.id!==id});save();renderCal();}
+
+/* 家务 */
+function addTask(){var n=document.getElementById('tkName').value.trim();if(!n)return;
+  DB.tasks.push({id:uid(),txt:n,who:document.getElementById('tkWho').value,done:false,ts:Date.now()});
+  document.getElementById('tkName').value='';save();renderTask();}
+function doneTask(id){var t=DB.tasks.filter(function(x){return x.id===id;})[0];if(!t||t.done)return;
+  t.done=true;t.doneBy=ME.id;t.doneAt=Date.now();pts('task');save();renderTask();toast('干得漂亮 +5 分 🎉');}
+function undoT(id){var t=DB.tasks.filter(function(x){return x.id===id;})[0];if(!t)return;t.done=false;save();renderTask();}
+function delTask(id){DB.tasks=DB.tasks.filter(function(x){return x.id!==id});save();renderTask();}
+function renderTask(){
+  var sel=document.getElementById('tkWho');
+  sel.innerHTML=DB.members.map(function(m){return '<option value="'+m.id+'">'+esc(m.name)+'</option>';}).join('')||'<option value="'+ME.id+'">我</option>';
+  var undone=DB.tasks.filter(function(t){return !t.done;}),done=DB.tasks.filter(function(t){return t.done;});
+  var el=document.getElementById('taskList');
+  el.innerHTML=(undone.length?undone:done).length?(undone.concat(done)).map(function(t){
+    return '<div class="task '+(t.done?'dn':'')+'"><div class="ck" onclick="'+(t.done?'undoT':'doneT')+'(\''+t.id+'\')">'+(t.done?'✓':'')+'</div>'
+      +'<div class="tn">'+esc(t.txt)+'<div class="small">'+(t.done?'✅ '+esc(mname(t.doneBy||t.who))+' 完成':'指派给 '+esc(mname(t.who)))+'</div></div>'
+      +'<div class="del" onclick="delTask(\''+t.id+'\')">×</div></div>';
+  }).join(''):'<div class="empty"><span class="ic">✅</span>家事清清爽爽</div>';
+  var st={};DB.tasks.forEach(function(t){if(t.done){var w=t.doneBy||t.who;st[w]=(st[w]||0)+1;}});
+  var arr=Object.keys(st).map(function(k){return {id:k,n:st[k]};}).sort(function(a,b){return b.n-a.n;});
+  document.getElementById('statList').innerHTML=arr.length?arr.map(function(a){
+    return '<div class="rank"><div class="ava" style="background:linear-gradient(135deg,#3ecf8e,#4f8cff)">'+avatar(a.id)+'</div>'
+      +'<div class="info"><b>'+esc(mname(a.id))+'</b></div><div class="pt"><b>'+a.n+'</b><s class="small" style="text-decoration:none">件</s></div></div>';
+  }).join(''):'<div class="empty"><span class="ic">📊</span>还没人打卡</div>';
+}
+
+/* 家庭成员 */
+function addMember(){var n=document.getElementById('mName').value.trim();if(!n)return;
+  var A=['🙂','😎','👧','👦','👩','👨','👵','👴','🐱','🐶','🌸','🐼'];
+  DB.members.push({id:uid(),name:n,rel:document.getElementById('mRel').value,ava:A[Math.floor(Math.random()*A.length)],phone:document.getElementById('mPhone').value.trim()});
+  document.getElementById('mName').value='';document.getElementById('mPhone').value='';save();renderMe();renderChat();toast('已添加');}
+function delMember(id){if(!confirm('移除这位家人？'))return;DB.members=DB.members.filter(function(m){return m.id!==id});save();renderMe();}
+function setPhone(id){var v=prompt('填写手机号（用于一点就拨）：');if(v===null)return;
+  DB.members.forEach(function(m){if(m.id===id)m.phone=v.trim();});save();renderMe();toast('已保存');}
+function renderMe(){
+  var el=document.getElementById('famList');
+  if(!el)return;
+  el.innerHTML=DB.members.map(function(m){
+    return '<div class="rank"><div class="ava" style="background:linear-gradient(135deg,#4f8cff,#a78bfa)">'+m.ava+'</div>'
+      +'<div class="info"><b>'+esc(m.name)+(m.id===ME.id?' <span class="tag g">我</span>':'')+'</b>'
+      +'<div class="small">'+esc(m.rel)+(m.phone?' · '+esc(m.phone):'')+'</div></div>'
+      +'<button class="btn sm gh" onclick="setPhone(\''+m.id+'\')">号码</button>'
+      +(m.id===ME.id?'':'<button class="btn sm dg" onclick="delMember(\''+m.id+'\')">删</button>')+'</div>';
+  }).join('')||'<div class="empty"><span class="ic">👨‍👩‍👧</span>添加家人后就能互相打电话</div>';
+}
+
+/* 虚拟电脑 */
+var winMode=false,booted=false;
+function renderVC(){if(!booted)boot();}
+function toggleSkin(){winMode=!winMode;document.getElementById('vc').classList.toggle('win',winMode);
+  document.getElementById('skinBtn').textContent=winMode?'切换终端风格':'切换 Win 风格';
+  document.getElementById('vcTitle').textContent=winMode?'家庭电脑 · 家庭中枢 v3.0':'HomeOS · 家庭终端 v3.0';
+  scr().innerHTML='';boot();}
+function scr(){return document.getElementById('scr');}
+function P(t,c){var d=document.createElement('div');if(c)d.className=c;d.innerHTML=t;scr().appendChild(d);scr().scrollTop=scr().height;}
+function boot(){scr().innerHTML='';winMode?(function(){
+  P('家庭电脑 BIOS v3.0  (C) 2026 Home Inc.','lo');P('CPU: 全家芯 X1 @ 3.6GHz   内存: 8GB 亲情内存');
+  P('检测硬盘 ... 1TB 家庭云盘  OK');P('正在从云盘启动 ...','lo');
+  setTimeout(function(){P('');P('Microsoft 家庭窗口 [版本 3.0.1]','ok');P('(C) 2026 Home Corporation。保留所有权利。');
+    P('');P('C:\\Users\\'+ME.name+'>_','in');},380);
+ })():(function(){
+  P('HomeOS BIOS v3.0 ...','lo');P('CPU: 全家芯 X1 @ 3.6GHz  OK');P('MEM: 8GB 亲情内存  OK');
+  P('DISK: 1TB 家庭云盘  OK');P('NET: WiFi 直连 + 云端同步  OK');P('云账号: '+currentUser+' @ '+IDB.fam+'  OK');
+  setTimeout(function(){P('');P('欢迎来到家庭虚拟电脑。输入 help 查看命令。','ok');P('');P(ME.name+'@home:~$ _','in');},420);
+ })();booted=true;}
+function runCmd(){var i=document.getElementById('cmd'),v=i.value.trim();if(!v)return;
+  P((winMode?'C:\\Users\\'+ME.name+'>':' '+ME.name+'@home:~$ ')+esc(v),'in');i.value='';exec(v);}
+function exec(v){
+  var p=v.split(/\s+/),c=p[0].toLowerCase(),a=p.slice(1).join(' ');
+  var R={
+    help:function(){P('可用命令：');P('  ls            列出家庭资料');P('  who           我是谁');P('  tree          画家谱树');
+      P('  calc 3*(4+5) 算一算');P('  post 文字     发到家庭圈');P('  say 文字      发到群聊');
+      P('  todo 事情     加一条家务');P('  date          今天几号');P('  riddle        猜个谜');P('  joke          讲个笑话');
+      P('  clear         清屏');},
+    ls:function(){P('家庭成员/  家庭圈/  云盘/  日历/  家务/  积分/');},
+    who:function(){P('账号：'+currentUser+'  名字：'+ME.name+'  身份：'+ME.rel+'  积分：'+ptsOf(ME.id));},
+    tree:function(){var s='🏠 '+IDB.famName+'\n';DB.members.forEach(function(m,i){
+      var last=i===DB.members.length-1;s+=(last?'└── ':'├── ')+m.ava+' '+m.name+'（'+m.rel+'） '+ptsOf(m.id)+'分\n';});
+      P(s.replace(/\n/g,'<br>'));},
+    calc:function(){if(!a)return P('用法：calc 3*(4+5)','er');
+      try{var r=Function('"use strict";return ('+a.replace(/[^0-9+\-*/().% ]/g,'')+')')();P(a+' = '+r,'ok');}catch(e){P('算不出来：'+e.message,'er');}},
+    post:function(){if(!a)return P('用法：post 今天天气真好','er');
+      DB.posts.unshift({id:uid(),ts:Date.now(),by:ME.id,txt:a,img:'',likes:[],cmts:[]});pts('post');save();P('已发布到家庭圈 +5 分','ok');},
+    say:function(){if(!a)return P('用法：say 我到家了','er');
+      DB.chats.push({id:uid(),ts:Date.now(),by:ME.id,txt:a});pts('chat');save();P('已发送到家庭群聊 +2 分','ok');},
+    todo:function(){if(!a)return P('用法：todo 洗碗','er');
+      DB.tasks.push({id:uid(),txt:a,who:ME.id,done:false,ts:Date.now()});save();P('已加入家务清单','ok');},
+    date:function(){P(new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'}));},
+    riddle:function(){var L=[['千条线，万条线，落到水里看不见','雨'],['兄弟七八个，围着柱子坐，大家一分手，衣服就扯破','大蒜'],['一个小姑娘，坐在水中央，身穿粉红衫，坐在绿船上','荷花'],['头戴红帽子，身披白袍子，走路摆架子，说话伸脖子','鹅']];
+      var q=L[Math.floor(Math.random()*L.length)];P('🌚 '+q[0]);setTimeout(function(){P('答案是：'+q[1],'ok');},1500);},
+    joke:function(){var L=['为什么手机不吃饭？因为它只吃电。','妈妈为什么不打麻将了？因为家里有“胡”了。','小明的 family 很强，因为他是“家”里最会打代码的。','冰箱里的小企鹅为什么不开心？因为它住的是冷冻区。'];
+      P('😄 '+L[Math.floor(Math.random()*L.length)]);},
+    clear:function(){scr().innerHTML='';return;},
+    about:function(){P('家庭中枢 v3 · 一家人的在线小世界','ok');P('聊天 · 电话 · 家庭圈 · 积分 · 网盘 · 日历 · 家务 · 虚拟电脑');P('数据：本机 + 云端共享空间 + WiFi 直连同步');}
+  };
+  if(R[c])R[c]();else if(c)P('命令不存在：'+c+'（输入 help 看全部）','er');
+  P('');P((winMode?'C:\\Users\\'+ME.name+'>':' '+ME.name+'@home:~$ ')+'_','in');
+}
+
+/* ---------- 同步 A：云端共享空间（跨设备/跨网络） ---------- */
+var BC_NAME='homehub_';
+function syncKey(){return BC_NAME+(IDB.fam||'family');}
+function getBoard(){
+  try{
+    if(window.broadcast&&typeof window.broadcast.BroadcastChannel==='function'){return window.broadcast.BroadcastChannel(syncKey());}
+    if(typeof BroadcastChannel==='function')return new BroadcastChannel(syncKey());
+  }catch(e){}
+  return null;
+}
+var CH=null,ON=false,AUTO=null;
+var PUSH_KEYS=['posts','chats','files','tasks','events','log','points','meta','members'];
+function putCloud(){var B=getBoard();if(!B)return;var o={_t:Date.now(),_fam:IDB.fam,_u:currentUser};
+  PUSH_KEYS.forEach(function(k){o[k]=DB[k];});B.put('data',o,3600);}
+function pushCloud(){if(ON)putCloud();}
+function applyRemote(o){
+  if(!o||typeof o!=='object')return 0;
+  if(o._fam&&o._fam!==IDB.fam)return 0;
+  var n=0;
+  ['posts','chats','files','tasks','events','log','members'].forEach(function(k){
+    if(!Array.isArray(o[k]))return;
+    var cur=DB[k]||[],idx={};cur.forEach(function(x,i){if(x&&x.id!==undefined)idx[x.id]=i;});
+    var before=cur.length;
+    o[k].forEach(function(x){
+      if(!x||x.id===undefined)return;
+      if(idx[x.id]===undefined){cur.push(x);idx[x.id]=cur.length-1;n++;}
+      else{var old=cur[idx[x.id]];
+        if((x.ts||0)>=(old.ts||0)||JSON.stringify(x).length>JSON.stringify(old).length){cur[idx[x.id]]=x;n++;}}
+    });
+    if(k==='chats')cur=cur.sort(function(a,b){return (a.ts||0)-(b.ts||0);}).slice(-800);
+    if(k==='posts'||k==='files'||k==='log'||k==='events')cur=cur.sort(function(a,b){return (a.ts||b.date||0)-(b.ts||0);}).reverse().slice(0,600);
+    DB[k]=cur;
+    if(cur.length!==before){} 
+  });
+  if(o.points)Object.keys(o.points).forEach(function(u){
+    if((o.points[u]||0)>(DB.points[u]||0)){DB.points[u]=o.points[u];n++;}});
+  saveLocalOnly();
+  return n;
+}
+function saveLocalOnly(){LS.set('chats',DB.chats);LS.set('posts',DB.posts);LS.set('files',DB.files);LS.set('tasks',DB.tasks);
+  LS.set('events',DB.events);LS.set('log',DB.log);LS.set('members',DB.members);LS.set('points',DB.points);LS.set('meta',DB.meta);}
+function pullCloud(cb){var B=getBoard();if(!B)return cb&&cb(false);
+  B.get('data',function(o){var n=applyRemote(o);cb&&cb(n>0,n);});}
+function syncNow(){if(!ON)return toast('先点「开启同步」');
+  pullCloud(function(ok,n){putCloud();setTimeout(renderAll,60);
+    document.getElementById('syncTxt').textContent='已同步 '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+    toast(ok?('☁️ 同步完成，更新 '+n+' 条'):'☁️ 已是最新');});}
+function toggleSync(){ON?syncAuto(false):syncAuto(true);}
+function syncAuto(on){
+  if(on){
+    if(!getBoard())return toast('本设备不支持自动同步，请用系统浏览器打开');
+    ON=true;try{localStorage.setItem(_HS+'syncOn','1');}catch(e){}
+    CH=getBoard();
+    CH.onMessage(function(m){if(m&&m.data&&m.data.type==='data'){
+      if(m.data.from===currentUser)return;
+      pullCloud(function(ok){if(ok){renderAll();toast('☁️ 收到家人的新数据');}});}});
+    CH.onUpdate(function(v){applyRemote(v);renderAll();});
+    putCloud();pullCloud(function(ok){renderAll();});
+    clearInterval(AUTO);AUTO=setInterval(function(){putCloud();pullCloud(function(ok){if(ok)renderAll();});},20000);
+    setSyncUI(true);toast('☁️ 同步已开启：数据已存一份到家庭云空间');
+  }else{
+    ON=false;try{localStorage.removeItem(_HS+'syncOn');}catch(e){}
+    clearInterval(AUTO);if(CH){try{CH.close();}catch(e){}}setSyncUI(false);toast('已关闭同步');
+  }
+}
+function setSyncUI(on){
+  document.getElementById('syncDot').classList.toggle('on',on);
+  document.getElementById('syncTxt').textContent=on?'已开启':'未开启';
+  document.getElementById('syncBtn').textContent=on?'关闭同步':'开启同步';
+  var sup=!!getBoard();
+  document.getElementById('syncWarn').textContent=sup
+    ?(on?'正在同步：家庭号「'+IDB.fam+'」· 每 20 秒自动更新一次':'开启后，数据自动备份到家庭共享空间，换手机登录同一账号即可取回')
+    :'本设备浏览器不支持自动同步（微信内置浏览器可能受限），请用系统浏览器打开；导出备份功能仍可用。';
+  document.getElementById('syncInfo').innerHTML='同步频道：<b>'+esc(syncKey())+'</b>（由家庭号生成）<br>'
+    +'已知在线设备：<b>'+Math.max(1,(window.__peers||1))+'</b> 台';
+}
+function renderMe_pre(){}
+function renderMeWrap(){renderMe();setSyncUI(ON);}
+
+/* 导出 / 导入 */
+function expData(){var o={app:'家庭中枢',v:3,fam:IDB.fam,exportAt:Date.now(),data:DB};
+  _dlText(JSON.stringify(o,null,1),'家庭备份_'+IDB.fam+'_'+new Date().toISOString().slice(0,10)+'.homehub','application/json');toast('备份已导出');}
+function impData(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){try{var o=JSON.parse(r.result);if(!o.data)throw 0;
+    var n=applyRemote(o.data);save();renderAll();toast('导入完成，合并 '+n+' 条');}catch(err){toast('文件格式不对');}};
+  r.readAsText(f);}
+function wipe(){if(!confirm('清空本机全部数据？云端备份不受影响，重新开启同步可拉回。'))return;
+  try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf(_HS)===0)ks.push(k);}ks.forEach(function(k){localStorage.removeItem(k);});}catch(e){}
+  location.reload();}
+function about(){alert('家庭中枢 v3\n\n聊天 · 电话 · 家庭圈 · 积分 · 网盘 · 日历 · 家务 · 虚拟电脑\n\n数据：本机 + 云端共享空间 + WiFi 直连\n仅供家庭内部使用');}
+
+
+function hkExport(fam,user,pw,extra){
+  try{
+    var o=hkBuild(fam,user,pw,extra);
+    _dlText(JSON.stringify(o,null,1),'身份_'+o.fam+'_'+o.user+'.homekey','application/json');
+    return true;
+  }catch(e){ return false; }
+}
+function hpExport(kind,data){
+  try{
+    var o=hpCollect(kind,data);
+    _dlText(JSON.stringify(o,null,1),'家庭打包_'+(o.fam||'家')+'_'+new Date().toISOString().slice(0,10)+'.homepack','application/json');
+    return true;
+  }catch(e){ return false; }
+}
+function hpSave(pack,kind){
+  try{
+    _dlText(JSON.stringify(pack,null,1),'家庭中枢备份_'+(kind==='mobile'?'手机版':'电脑版')+'_'+new Date().toISOString().slice(0,10)+'.homepack','application/json');
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ===== 稳健下载器 v2：file:// + 安卓 WebView 全兜底 =====
+   通道1 Blob / 通道2 data:URI / 通道3 页面内文本弹层（不新开窗口、不碰下载器、不要权限） */
+function _dlText(text,fname,mime){
+  _dlText._hit=false;
+  var ok=false;
+  function done(){ if(!ok){ ok=true; toast&&toast('已导出：'+fname+'（去 下载 目录找）'); } }
+  // 通道1：Blob + createObjectURL
+  try{
+    var b=new Blob([text],{type:(mime||'application/json')+';charset=utf-8'});
+    var u=URL.createObjectURL(b);
+    var a=document.createElement('a');
+    a.href=u; a.download=fname; a.rel='noopener';
+    a.style.display='none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ try{document.body.removeChild(a);}catch(e){} try{URL.revokeObjectURL(u);}catch(e){} },1500);
+    done();
+  }catch(e){}
+  // 通道2：data: URI（部分 WebView 只认这个）
+  setTimeout(function(){
+    if(_dlText._hit) return;
+    try{
+      var a2=document.createElement('a');
+      a2.href='data:'+(mime||'application/json')+';charset=utf-8,'+encodeURIComponent(text);
+      a2.download=fname; a2.style.display='none';
+      document.body.appendChild(a2); a2.click();
+      setTimeout(function(){ try{document.body.removeChild(a2);}catch(e){} },1500);
+    }catch(e){}
+  },400);
+  // 通道3：页面内文本弹层 —— 完全不依赖下载器、权限、弹窗放行
+  setTimeout(function(){
+    if(_dlText._hit) return;
+    _dlText._hit=true;
+    _sheetShow(text,fname);
+  },1200);
+  return true;
+}
+
+/* 页面内文本弹层：长按复制即可，任何环境都能显示 */
+function _sheetShow(text,fname){
+  var mask=document.getElementById('txtMask');
+  if(!mask){
+    mask=document.createElement('div');
+    mask.id='txtMask';
+    mask.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
+    mask.innerHTML='<div style="background:#fff;border-radius:14px;width:100%;max-width:520px;max-height:86vh;display:flex;flex-direction:column;overflow:hidden">'+
+      '<div style="padding:12px 14px;border-bottom:1px solid #eee">'+
+        '<div id="txtTitle" style="font-weight:600;font-size:15px;color:#222"></div>'+
+        '<div style="font-size:12px;color:#888;margin-top:4px;line-height:1.5">浏览器不让直接下载。下面就是文件内容，<b>长按文字 → 全选 → 复制</b>，粘到微信文件传输助手，存成同名文件即可。</div>'+
+      '</div>'+
+      '<textarea id="txtBody" readonly spellcheck="false" style="flex:1;min-height:180px;border:0;outline:0;padding:12px;font-size:11px;line-height:1.45;font-family:monospace;white-space:pre;resize:none;color:#111;background:#fafafa"></textarea>'+
+      '<div style="padding:10px 12px;border-top:1px solid #eee;display:flex;gap:8px">'+
+        '<button id="txtCopy" style="flex:1;padding:10px;border:0;border-radius:9px;background:#07c160;color:#fff;font-size:14px;font-weight:600">📋 复制全部</button>'+
+        '<button id="txtClose" style="padding:10px 16px;border:1px solid #ddd;border-radius:9px;background:#fff;color:#555;font-size:14px">关闭</button>'+
+      '</div>'+
+    '</div>';
+    document.body.appendChild(mask);
+    mask.addEventListener('click',function(e){ if(e.target===mask) mask.style.display='none'; });
+    mask.querySelector('#txtClose').onclick=function(){ mask.style.display='none'; };
+    mask.querySelector('#txtCopy').onclick=function(){
+      var ta=mask.querySelector('#txtBody');
+      try{
+        ta.focus(); ta.select(); ta.setSelectionRange(0,ta.value.length);
+      }catch(e){}
+      var okc=false;
+      try{ okc=document.execCommand('copy'); }catch(e){}
+      if(!okc && navigator.clipboard){
+        try{ navigator.clipboard.writeText(ta.value); okc=true; }catch(e){}
+      }
+      toast(okc?'已复制，去微信粘一下':'复制不了就长按文字手动全选');
+    };
+  }
+  mask.querySelector('#txtTitle').textContent=fname;
+  var body=mask.querySelector('#txtBody');
+  body.value=String(text);
+  mask.style.display='flex';
+  try{ body.focus(); body.select(); }catch(e){}
+}
+/* 明文备用：不校验密码，直接把身份文本铺在页面上 */
+function hkShowText(){
+  var c=hkCur();
+  if(!c||!c.fam){ toast('先登录再看'); return; }
+  var u=(IDB.users||{})[c.user]||{};
+  var o={fam:c.fam,user:c.user,name:c.name||c.user,ava:c.ava||'🏠',rel:c.rel||'其他',
+          at:Date.now(),h:_hkHash(c.fam+'\u0000'+c.user+'\u0000'+(u.pw?'':'') )};
+  delete o.h;
+  if(u.pw) o.pw=u.pw;
+  _sheetShow(JSON.stringify(o,null,1),'身份_'+c.fam+'_'+c.user+'.homekey');
+  toast('已显示：长按复制走，存成 .homekey');
+}
+
+/* ===== 增强内核 v1：身份文件 / 一键打包 / 备份提醒 ===== */
+var _hkStore={getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},
+              setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+function hkCur(){
+  try{var s=localStorage.getItem(_HS+'last')||'';var o=s?JSON.parse(s):null;
+    if(o&&o.u){ var u=(IDB.users||{})[o.u]||{};
+      return {fam:o.f||IDB.fam||'',user:o.u,name:u.name||o.u,ava:u.ava||'🏠',rel:u.rel||'其他'}; }
+  }catch(e){}
+  return null;
+}
+function hkDoExport(){
+  var c=hkCur();
+  if(!c||!c.fam){ toast('先登录再导出身份'); return; }
+  var pw=prompt('再输一次本机密码（只用于生成核对用的哈希，不上传、不保存）');
+  if(pw===null) return;
+  if(String(pw).length<4){ toast('密码至少 4 位'); return; }
+  var u=(IDB.users||{})[c.user]||{};
+  if(u.pw&&_hkHash(c.fam+'\u0000'+c.user+'\u0000'+pw)!==u.pw){ toast('密码不对，身份文件没生成'); return; }
+  if(hkExport(c.fam,c.user,pw,{name:c.name,ava:c.ava,rel:c.rel})){
+    _hkStore.setItem('homehub_hk_at',String(Date.now()));
+    bkMark(_hkStore); packRefreshState();
+    toast('身份文件已导出，收好，别外传');
+  } else toast('没导出成？用旁边「📋 显示身份文本」复制走');
+}
+function hkDoImport(ev){
+  var c=hkCur();
+  var fam=(c&&c.fam)||(document.getElementById('lFam')||{}).value||'';
+  var user=(c&&c.user)||(document.getElementById('lUser')||{}).value||'';
+  hkReadFile(ev,function(o,err){
+    if(err){ toast(err); return; }
+    var pw=prompt('填这个账号的原密码，核对通过才认回身份：');
+    if(pw===null){ toast('已取消，没导入'); return; }
+    var e2=hkVerify(o,normFam(fam),String(user).trim(),pw);
+    if(e2){ alert('核对没通过：\n\n'+e2+'\n\n身份没导入，本机数据没动。'); return; }
+    try{
+      IDB.fam=o.fam; IDB.famName=IDB.famName||o.fam;
+      IDB.users=IDB.users||{};
+      IDB.users[o.user]=Object.assign({pw:_hkHash(o.fam+'\u0000'+o.user+'\u0000'+pw)},
+        {name:o.name||o.user,ava:o.ava||'🏠',rel:o.rel||'其他'});
+      saveReg();
+      try{localStorage.setItem(_HS+'last',JSON.stringify({f:o.fam,u:o.user}));}catch(e){}
+      _hkStore.setItem('homehub_hk_at',String(o.at||Date.now()));
+    }catch(e){ toast('写入失败'); return; }
+    alert('核对通过 ✅\n\n已认回身份：'+o.fam+' / '+o.user+'\n现在点「📤 一键打包导入」把数据也搬过来。');
+    try{ location.reload(); }catch(e){}
+  });
+}
+function packBuild(){
+  var c=hkCur();
+  return hpCollect('mobile',{fam:(c&&c.fam)||IDB.fam||'',exportAt:Date.now(),data:(typeof DB!=='undefined'?DB:{})});
+}
+function packDoExport(){
+  var p=packBuild();
+  var ok=hpSave(p,'mobile');
+  if(!ok){ toast('导出失败，看看浏览器是否允许下载'); return; }
+  bkMark(_hkStore); packRefreshState();
+  toast('打包好了：身份+数据都在里面');
+}
+function packDoImport(ev){
+  hpReadFile(ev,function(p,err){
+    if(err){ toast(err); return; }
+    if(typeof applyRemote!=='function'){ toast('导入函数缺失'); return; }
+    var n=0;
+    try{ n=hpMergeInto(p,'mobile',{applyRemote:function(d){ return applyRemote(d&&d.data?d.data:d); }}); }
+    catch(e){ toast('这份包读不了'); return; }
+    if(typeof n==='string'){ toast(n); return; }
+    try{ save(); renderAll(); }catch(e){}
+    bkMark(_hkStore); packRefreshState();
+    toast('导入完成，合并 '+n+' 条；本机数据没被覆盖');
+  });
+}
+function packRefreshState(){
+  var b=bkCheck(_hkStore), t=document.getElementById('bkTip');
+  if(t){
+    t.textContent='⏰ '+b.txt+'。建议导出一份打包，身份和数据一起带走。';
+    t.style.background=b.warn?'rgba(255,107,107,.12)':'rgba(62,207,142,.12)';
+    t.style.borderColor=b.warn?'rgba(255,107,107,.35)':'rgba(62,207,142,.35)';
+    t.style.color=b.warn?'#ffb0b0':'#9fe8c6';
+  }
+  var h=document.getElementById('hkTip'), at=_hkStore.getItem('homehub_hk_at');
+  if(h){
+    h.style.display=at?'none':'block';
+    if(at){ var d=Math.max(0,Math.floor((Date.now()-parseInt(at,10))/86400000));
+      h.textContent='身份文件已导出（'+d+' 天前），记得存两份。'; h.style.display='block'; }
+  }
+  var s=document.getElementById('packState');
+  if(s){ s.textContent = b.warn? ('⚠️ '+b.txt) : ('✅ '+b.txt); s.style.color = b.warn?'var(--bad)':'var(--ok)'; }
+}
+/* ===== 云同步模块 ===== */
+/* ============================================================
+   家庭中枢 · 云同步（Cloudflare KV / Pages Functions）
+   同源请求，无 CORS 问题；停手自动上传 + 定时拉取 + 合并不覆盖
+   ============================================================ */
+var KV_KEY = 'homehub:';          /* KV 键前缀，按家庭名隔离 */
+var CF = { fam:'' };               /* 当前绑定的家庭名 */
+var CF_TIMER = null, CF_ON = false, CF_BUSY = false;
+
+function cfLog(m){
+  var el = document.getElementById('cfLog');
+  if(!el) return;
+  var d = new Date();
+  var t = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  el.value = '['+t+'] '+m+'\n' + el.value;
+}
+function cfFam(){
+  var f = (CF.fam || (typeof IDB!=='undefined' && IDB.fam) || '').replace(/\s+/g,'');
+  return f;
+}
+function cfKey(){ return KV_KEY + cfFam(); }
+function cfReady(){ return !!cfFam() && !!document.getElementById('cfUrl'); }
+/* 接口地址：同源，页面在 pages.dev 上就自动指向自己的 /api */
+function cfApi(){
+  var el = document.getElementById('cfUrl');
+  var v = el ? (el.value||'').replace(/\s+$/,'') : '';
+  if(v) return v.replace(/\/$/,'');
+  return (location.protocol==='http:'||location.protocol==='https:')
+    ? (location.origin + '/api') : '';
+}
+function cfPayload(){
+  return JSON.stringify({
+    _fam: cfFam(),
+    _by: (typeof currentUser!=='undefined' ? currentUser : ''),
+    posts:DB.posts, chats:DB.chats, files:DB.files, tasks:DB.tasks,
+    events:DB.events, log:DB.log, members:DB.members, points:DB.points, meta:DB.meta
+  });
+}
+function cfReq(method, body, cb, retry){
+  var url = cfApi();
+  if(!url){ cb && cb(false, '请填写接口地址'); return; }
+  var done = false;
+  function finish(r){ if(!done){ done=true; cb && cb(r); } }
+  try{
+    var x = new XMLHttpRequest();
+    x.open(method, url, true);
+    if(body !== null) x.setRequestHeader('Content-Type','application/json;charset=utf-8');
+    x.timeout = 15000;
+    x.onload = function(){
+      var t = x.responseText || '';
+      var o = null;
+      try{ o = JSON.parse(t); }catch(e){}
+      if(x.status>=200 && x.status<300 && o && o.ok!==false) finish({ ok:true, data:o.data !== undefined ? o.data : o });
+      else if(x.status===404 && method==='GET') finish({ ok:true, data:null });   /* 云端还没有数据 */
+      else if(x.status===429 && retry!==false){ setTimeout(function(){ cfReq(method, body, cb, false); }, 2500); }
+      else finish({ ok:false, status:x.status, text:t.slice(0,160) });
+    };
+    x.onerror  = function(){ finish({ ok:false, text:'网络错误（检查网络或接口地址）' }); };
+    x.ontimeout= function(){ finish({ ok:false, text:'超时' }); };
+    x.send(body === null ? null : body);
+  }catch(e){
+    finish({ ok:false, text:String(e && e.message || e) });
+  }
+}
+/* 上传本机数据到云端 */
+function cfPush(silent){
+  if(!cfReady()){ if(!silent) toast('先填家庭名并点「连接云端」'); return; }
+  if(CF_BUSY) return;
+  CF_BUSY = true;
+  cfReq('PUT', cfPayload(), function(r){
+    CF_BUSY = false;
+    if(r.ok){
+      try{ localStorage.setItem(_HS+'cf_at', String(Date.now())); }catch(e){}
+      cfMark();
+      if(!silent){ cfLog('上传成功 ✅'); toast('☁️ 已上传到云端'); }
+    } else {
+      cfLog('上传失败：'+(r.text||r.status||''));
+      if(!silent) toast('上传失败：'+(r.text||'网络异常').slice(0,24));
+    }
+  });
+}
+/* 拉取云端数据并合并（合并不覆盖，见 applyRemote） */
+function cfPull(silent, cb){
+  if(!cfReady()){ if(!silent) toast('先填家庭名并点「连接云端」'); return cb && cb(false); }
+  cfReq('GET', null, function(r){
+    if(!r.ok){
+      cfLog('拉取失败：'+(r.text||r.status||''));
+      if(!silent) toast('拉取失败：'+(r.text||'网络异常').slice(0,24));
+      return cb && cb(false);
+    }
+    if(!r.data){ if(!silent) cfLog('云端暂无数据，本机会作为第一份上传'); return cb && cb(false, 0); }
+    var o = r.data;
+    if(typeof o === 'string'){ try{ o = JSON.parse(o); }catch(e){ return cb && cb(false); } }
+    var n = 0;
+    try{ n = applyRemote(o); }catch(e){}
+    try{ localStorage.setItem(_HS+'cf_at', String(Date.now())); }catch(e){}
+    if(typeof renderAll === 'function'){ try{ renderAll(); }catch(e){} }
+    cfMark();
+    if(!silent){ cfLog('拉取成功，合并更新 '+n+' 条'); toast(n>0 ? ('☁️ 同步完成，更新 '+n+' 条') : '☁️ 已是最新'); }
+    cb && cb(true, n);
+  });
+}
+/* 开启自动同步：停手 20 秒上传 + 每 30 秒拉取 */
+function cfAuto(on){
+  if(on){
+    if(!cfReady()){ toast('先确认同源打开且家庭名已设置'); return; }
+    CF_ON = true;
+    try{ localStorage.setItem(_HS+'cfOn','1'); }catch(e){}
+    CF.fam = cfFam();
+    cfLog('自动同步已开启（家庭：'+CF.fam+'）');
+    cfPull(true, function(){ cfPush(true); });
+    clearInterval(CF_TIMER);
+    CF_TIMER = setInterval(function(){
+      if(document.hidden) return;
+      cfPull(true);
+      var at = 0; try{ at = parseInt(localStorage.getItem(_HS+'cf_at')||'0',10); }catch(e){}
+      if(!at || Date.now()-at > 120000) cfPush(true);
+    }, 30000);
+    setCfUI(true);
+    toast('☁️ 云同步已开启：全家打开同一个网址就是同一份数据');
+  } else {
+    CF_ON = false;
+    try{ localStorage.removeItem(_HS+'cfOn'); }catch(e){}
+    clearInterval(CF_TIMER);
+    setCfUI(false);
+    cfLog('已关闭自动同步');
+    toast('已关闭云同步');
+  }
+}
+function setCfUI(on){
+  var b1 = document.getElementById('cfBtn'), s1 = document.getElementById('cfState');
+  if(b1) b1.textContent = on ? '关闭云同步' : '开启云同步';
+  if(s1){ s1.textContent = on ? '✅ 已开启' : '未开启'; s1.style.color = on ? 'var(--ok)' : 'var(--mut)'; }
+}
+function cfMark(){
+  var s = document.getElementById('cfState');
+  if(!s || CF_ON) return;
+  var at = 0; try{ at = parseInt(localStorage.getItem(_HS+'cf_at')||'0',10); }catch(e){}
+  if(!cfReady()){ s.textContent='未连接'; s.style.color='var(--mut)'; return; }
+  if(!at){ s.textContent='已配置，还没同步过'; s.style.color='var(--mut)'; return; }
+  var d = Math.max(0, Math.floor((Date.now()-at)/60000));
+  s.textContent = '✅ ' + (d<1 ? '刚刚同步过' : (d<60 ? (d+' 分钟前同步') : (Math.floor(d/60)+' 小时前同步')));
+  s.style.color = 'var(--ok)';
+}
+function cfFill(){
+  var u = document.getElementById('cfUrl');
+  if(u && !u.value && (location.protocol==='http:'||location.protocol==='https:')) u.value = location.origin + '/api';
+  var f = document.getElementById('cfFam');
+  if(f && !f.value) f.value = (typeof IDB!=='undefined' && IDB.fam) || '';
+}
+function cfBoot(){
+  cfFill();
+  cfMark();
+  var want = false;
+  try{ want = localStorage.getItem(_HS+'cfOn') === '1'; }catch(e){}
+  /* 只有同源 https/http 页面才自动恢复自动同步 */
+  if(want && cfReady() && (location.protocol==='http:'||location.protocol==='https:')) cfAuto(true);
+}
+
+/* ============================================================
+   家庭中枢 · 云同步（坚果云 WebDAV）
+   手动上传 / 手动拉取 / 自动建目录 / 本地兜底
+   ============================================================ */
+var CLOUD_DIR = '家庭中枢';
+var CL = { server:'https://dav.jianguoyun.com/dav/', user:'', pass:'' };
+function clLoad(){
+  try{
+    var o = JSON.parse(localStorage.getItem(_HS+'cloud')||'{}');
+    CL.server = o.server || CL.server; CL.user = o.user||''; CL.pass = o.pass||'';
+  }catch(e){}
+}
+function clSave(){
+  try{ localStorage.setItem(_HS+'cloud', JSON.stringify(CL)); }catch(e){}
+}
+function clReady(){ return !!(CL.server && CL.user && CL.pass); }
+function clLog(m){
+  var el = document.getElementById('cloudLog');
+  if(!el) return;
+  var d = new Date();
+  var t = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  el.value = '['+t+'] '+m+'\n' + el.value;
+}
+/* Base64（含中文走 UTF-8） */
+function clB64(s){
+  var bytes = new TextEncoder().encode(s), bin='';
+  for(var i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function clAuth(){
+  return 'Basic ' + clB64(CL.user.replace(/^\s+|\s+$/g,'') + ':' + CL.pass.replace(/^\s+|\s+$/g,''));
+}
+function clBase(){
+  var s = (CL.server||'').replace(/\s+/g,'');
+  if(!s) s = 'https://dav.jianguoyun.com/dav/';
+  if(s.slice(-1) !== '/') s += '/';
+  return s;
+}
+function clUrl(name){
+  return clBase() + CLOUD_DIR + '/' + (name||'');
+}
+/* 统一请求：file:// 下优先 XHR（WebView 常放行），失败再试 fetch */
+function clReq(method, url, body, cb){
+  var done = false;
+  function finish(r){ if(!done){ done=true; cb(r); } }
+  try{
+    var x = new XMLHttpRequest();
+    x.open(method, url, true);
+    x.setRequestHeader('Authorization', clAuth());
+    if(body !== undefined && body !== null){
+      x.setRequestHeader('Content-Type','application/json;charset=utf-8');
+    }
+    x.timeout = 20000;
+    x.onload = function(){
+      finish({ ok:(x.status>=200 && x.status<300), status:x.status, text:x.responseText||'' });
+    };
+    x.onerror = function(){ /* 交给 fetch 兜底 */ };
+    x.ontimeout = function(){ finish({ ok:false, status:0, text:'timeout' }); };
+    try{ x.send(body===undefined||body===null ? null : body); }catch(e2){}
+    setTimeout(function(){ if(!done && typeof fetch === 'function'){
+      var h = { 'Authorization': clAuth() };
+      if(body !== undefined && body !== null) h['Content-Type'] = 'application/json;charset=utf-8';
+      fetch(url, { method:method, headers:h, body:(body===undefined||body===null?undefined:body) })
+        .then(function(r){ return r.text().then(function(t){ return { ok:r.ok, status:r.status, text:t }; }); })
+        .then(finish)
+        .catch(function(){ finish({ ok:false, status:0, text:'network error' }); });
+    } }, 1500);
+  }catch(e){
+    finish({ ok:false, status:0, text:String(e && e.message || e) });
+  }
+}
+/* 确保目录存在（MKCOL，已存在会返回 405，视为成功） */
+function clEnsureDir(cb){
+  clReq('MKCOL', clBase()+CLOUD_DIR+'/', null, function(r){
+    if(r.ok || r.status===405 || r.status===301 || r.status===201){
+      clLog('云端目录就绪：/'+CLOUD_DIR);
+      cb(true);
+    } else if(r.status===401){
+      clLog('认证失败 401：账号或应用密码不对');
+      cb(false, '账号或应用密码不对（401）');
+    } else if(r.status===0){
+      clLog('连不上服务器（可能被拦截或断网）');
+      cb(false, '连不上服务器，检查网络或换 WiFi/流量');
+    } else {
+      clLog('建目录返回 '+r.status+'，继续尝试');
+      cb(true);
+    }
+  });
+}
+/* 上传：家庭数据 + 账号表 */
+function clPush(silent){
+  if(!clReady()){ toast('先填好账号、应用密码、服务器地址'); return; }
+  var pack = (typeof packBuild === 'function') ? packBuild() : null;
+  if(!pack){ toast('打包失败，没传成'); return; }
+  clEnsureDir(function(ok, err){
+    if(!ok){ toast(err || '连不上坚果云'); return; }
+    var body = JSON.stringify(pack, null, 1);
+    clReq('PUT', clUrl('family.json'), body, function(r){
+      if(!r.ok){ clLog('上传 family.json 失败 '+r.status); toast('上传失败（'+r.status+'）'); return; }
+      clLog('已上传 家庭数据 '+(body.length/1024).toFixed(1)+'KB');
+      var reg = { _t:Date.now(), fam:IDB.fam, famName:IDB.famName, users:IDB.users };
+      clReq('PUT', clUrl('registry.json'), JSON.stringify(reg,null,1), function(r2){
+        if(r2.ok) clLog('已上传 账号表');
+        try{ localStorage.setItem(_HS+'cloud_at', String(Date.now())); }catch(e){}
+        clMark();
+        if(!silent) toast('☁️ 已上传到云端');
+      });
+    });
+  });
+}
+/* 拉取：只补本机缺的那部分，不覆盖本机已有 */
+function clPull(){
+  if(!clReady()){ toast('先填好账号、应用密码、服务器地址'); return; }
+  clEnsureDir(function(ok, err){
+    if(!ok){ toast(err || '连不上坚果云'); return; }
+    clReq('GET', clUrl('family.json')+'?t='+Date.now(), null, function(r){
+      if(!r.ok){
+        if(r.status===404) { clLog('云端还没有数据，先传一次'); toast('云端是空的，先点「上传到云端」'); }
+        else { clLog('拉取失败 '+r.status); toast('拉取失败（'+r.status+'）'); }
+        return;
+      }
+      var o;
+      try{ o = JSON.parse(r.text); }catch(e){ toast('云端文件坏了，读不了'); return; }
+      if(o && o.fam && IDB.fam && o.fam !== IDB.fam){
+        clLog('云端家庭号「'+o.fam+'」与本机「'+IDB.fam+'」不同，没拉取，以免串家');
+        toast('云端是另一个家庭（'+o.fam+'），没拉取'); return;
+      }
+      if(typeof applyRemote !== 'function'){ toast('合并函数缺失'); return; }
+      /* 兼容两种云端格式：打包外壳 {data:{...}} 与扁平 {...} */
+      var payload = (o && o.data && typeof o.data === 'object') ? o.data : o;
+      if(o && o.fam && payload.fam === undefined) payload.fam = o.fam;
+      var n = applyRemote(payload);
+      clLog('已拉取云端数据'+(n?('，合并 '+n+' 条'):'，无新增'));
+      try{ localStorage.setItem(_HS+'cloud_at', String(Date.now())); }catch(e){}
+      clMark();
+      toast('☁️ 已拉取'+(n?('，合并 '+n+' 条'):'，本机已是最新'));
+      try{ if(typeof renderAll==='function') renderAll(); if(typeof renderMeWrap==='function') renderMeWrap(); }catch(e){}
+    });
+  });
+}
+/* 测试连接 */
+function clTest(){
+  if(!clReady()){ toast('三样都填了才能测'); return; }
+  clLog('开始测试连接…');
+  clEnsureDir(function(ok, err){
+    if(ok){
+      clLog('连接成功 ✅');
+      toast('连接成功 ✅ 云端目录已就绪');
+    } else {
+      clLog('测试失败：'+(err||'未知'));
+      toast(err || '连接失败');
+    }
+  });
+}
+/* 状态显示 */
+function clMark(){
+  var s = document.getElementById('cloudState');
+  if(!s) return;
+  var at = 0;
+  try{ at = parseInt(localStorage.getItem(_HS+'cloud_at')||'0',10); }catch(e){}
+  if(!clReady()){ s.textContent='未配置'; s.style.color='var(--mut)'; return; }
+  if(!at){ s.textContent='已配置，还没同步过'; s.style.color='var(--mut)'; return; }
+  var d = Math.max(0, Math.floor((Date.now()-at)/60000));
+  var txt = d<1 ? '刚刚同步过' : (d<60 ? (d+' 分钟前同步') : (Math.floor(d/60)+' 小时前同步'));
+  s.textContent = '✅ '+txt;
+  s.style.color = 'var(--ok)';
+}
+function clFill(){
+  var u = document.getElementById('clUser'), p = document.getElementById('clPass'), s = document.getElementById('clServer');
+  if(u) u.value = CL.user||'';
+  if(p) p.value = CL.pass||'';
+  if(s) s.value = CL.server||'https://dav.jianguoyun.com/dav/';
+}
+function clSaveFromUI(){
+  var u = document.getElementById('clUser'), p = document.getElementById('clPass'), s = document.getElementById('clServer');
+  if(u) CL.user = u.value.replace(/^\s+|\s+$/g,'');
+  if(p) CL.pass = p.value.replace(/\s+/g,'');
+  if(s) CL.server = s.value.replace(/\s+/g,'') || 'https://dav.jianguoyun.com/dav/';
+  clSave();
+  clMark();
+  toast('云同步设置已保存');
+}
+function clClearPass(){
+  CL.pass=''; clSave(); clFill(); clMark();
+  toast('应用密码已清除，需要重新填');
+}
+
+/* ---------- 启动 ---------- */
+loadReg();clLoad();initAuth();load();packRefreshState();clFill();clMark();
+/* 有记住的账号：只预填，不自动进入 —— 必须点「登录」/「注册」 */
+(function(){
+  var layer=document.getElementById('authLayer');
+  if(layer)layer.style.display='flex';
+  ['appHead','appMain','appNav'].forEach(function(i){var e=document.getElementById(i);if(e)e.classList.add('hidden');});
+  var s='';try{s=localStorage.getItem(_HS+'last')||'';}catch(e){}
+  if(s){try{var o=JSON.parse(s);if(o.f&&document.getElementById('lFam'))document.getElementById('lFam').value=o.f;
+    if(o.u&&document.getElementById('lUser'))document.getElementById('lUser').value=o.u;}catch(e){}}
+  currentUser='';
+try{ cfBoot(); }catch(e){}
+})();
+</script>
+</body>
+</html>
